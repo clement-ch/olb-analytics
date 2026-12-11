@@ -1,0 +1,11 @@
+-r requirements.txt
+# Outils de build et de test (non embarqués dans l'application).
+# PyInstaller : GPL-2.0 avec exception d'amorçage, qui autorise la distribution
+# fermée des applications empaquetées (à confirmer par une revue juridique).
+pyinstaller==6.22.3
+pytest==9.2.0
+httpx==0.29.0
+pip-licenses==6.0.1
+# Générateur de vidéos de test uniquement.
+pillow==13.0.0
+numpy==2.5.5

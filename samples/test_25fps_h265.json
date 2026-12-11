@@ -1,0 +1,10 @@
+{
+  "generator": "olb-spike/tools/generate_test_video.py",
+  "fps": 25.0,
+  "fps_num": 25,
+  "fps_den": 1,
+  "frame_count": 750,
+  "width": 1280,
+  "height": 720,
+  "codec": "h265"
+}

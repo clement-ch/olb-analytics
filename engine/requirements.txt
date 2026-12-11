@@ -1,0 +1,4 @@
+# Dépendances d'exécution du moteur (embarquées dans le binaire).
+# Licences : FastAPI (MIT), Starlette (BSD-3), Pydantic (MIT), Uvicorn (BSD-3), h11 (MIT).
+fastapi==0.167.0
+uvicorn==0.56.0

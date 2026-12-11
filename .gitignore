@@ -1,0 +1,13 @@
+node_modules/
+app/dist/
+app/src-tauri/target/
+app/src-tauri/gen/
+app/src-tauri/binaries/
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.spec
+samples/*.webm
+.DS_Store
