@@ -42,6 +42,9 @@ def resolve_executable(app: Path) -> Path:
 
 
 def main() -> None:
+    # Console Windows (cp1252) : forcer l'UTF-8 avant tout affichage.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--app", required=True, type=Path)
     ap.add_argument("--videos", nargs="*", type=Path)
@@ -72,7 +75,6 @@ def main() -> None:
         else:
             failures += 1
 
-    sys.stdout.reconfigure(encoding="utf-8")
     print()
     print(to_markdown([summarize(p) for p in produced]))
     summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
