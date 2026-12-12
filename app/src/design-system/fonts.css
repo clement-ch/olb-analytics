@@ -1,0 +1,23 @@
+/*
+ * Polices embarquées localement (application hors ligne : aucune requête vers
+ * Google Fonts ou Adobe Fonts). Toutes sous licence SIL Open Font License 1.1.
+ *  - Fira Sans : police de texte du site du club, reprise telle quelle.
+ *  - Archivo (variable, axe de chasse 62–125 %) : remplace Cofo Peshka et la
+ *    famille Owners du site, polices commerciales servies par Adobe Fonts dont
+ *    la licence web ne couvre pas une application de bureau.
+ *  - Fira Mono : horodatages et valeurs techniques.
+ */
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/fira-sans/latin-400.css";
+@import "@fontsource/fira-sans/latin-ext-400.css";
+@import "@fontsource/fira-sans/latin-500.css";
+@import "@fontsource/fira-sans/latin-ext-500.css";
+@import "@fontsource/fira-sans/latin-600.css";
+@import "@fontsource/fira-sans/latin-ext-600.css";
+@import "@fontsource/fira-sans/latin-700.css";
+@import "@fontsource/fira-sans/latin-ext-700.css";
+@import "@fontsource/fira-sans/latin-800.css";
+@import "@fontsource/fira-sans/latin-ext-800.css";
+@import "@fontsource/fira-sans/latin-400-italic.css";
+@import "@fontsource/fira-mono/latin-400.css";
+@import "@fontsource/fira-mono/latin-500.css";

@@ -1,0 +1,74 @@
+{
+  "_meta": {
+    "source": "https://www.orleansloiretbasket.fr/ (page d'accueil)",
+    "captured": "2026-12-12",
+    "method": "Styles calculés relevés dans le navigateur (getComputedStyle, feuilles de style, variables CSS WordPress) + captures d'écran. Couleurs exactes, non estimées à l'œil.",
+    "skill": "anthropic-skills:design-dna (phase 2 : analyse), brightdata-plugin:design-mirror (démarche jetons d'abord)",
+    "stack_observed": "WordPress, thème « yuzu » (enfant yuzu-child), constructeur Beaver Builder (classes fl-*), polices Adobe Fonts (Typekit) + Google Fonts"
+  },
+  "design_system": {
+    "color": {
+      "primary": { "hex": "#6A192D", "name": "Bordeaux", "source": "--wp--preset--color--primary", "usage": "Fonds de section pleine largeur, pied de page, texte des boutons, contours 2 px des boutons, texte sur cartes or" },
+      "secondary": { "hex": "#E8AD00", "name": "Or / jaune", "source": "--wp--preset--color--secondary", "usage": "Titres de section (Actus à la une, Boutique), #TOUSOLB, fond des cartes « prochain match », contour des cartes de match, bouton retour en haut" },
+      "dark": { "hex": "#151210", "source": "--wp--preset--color--dark", "usage": "Texte sombre ponctuel, base des fonds très sombres" },
+      "text": { "hex": "#1A1A1A", "usage": "Texte courant sur fond blanc (259 éléments)" },
+      "base": { "hex": "#FFFFFF", "usage": "Fond d'en-tête, cartes d'actualités, fond des boutons secondaires" },
+      "neutral": {
+        "scale": ["#F8F9FA", "#E9ECEF", "#DEE2E6", "#CED4DA", "#ADB5BD", "#6C757D", "#495057", "#343A40", "#212529"],
+        "usage": "Gris de type Bootstrap déclarés dans le thème, peu employés visuellement"
+      },
+      "overlays": ["rgba(106, 25, 45, 0.6) (cartes de match passées)", "rgba(0, 0, 0, 0.5) (lignes du classement)", "rgba(0, 0, 0, 0.65) (voiles photo)"],
+      "gradients": ["linear-gradient(90deg in oklch, rgba(107,25,46,0) 0%, #6A192D 30%) sur photo d'ambiance + texture jaune (bloc Classement)"]
+    },
+    "typography": {
+      "families": {
+        "text": { "name": "Fira Sans", "provider": "Google Fonts", "license": "SIL OFL 1.1", "weights": [300, 400, 500, 600, 700, 800], "share": "568 éléments sur 700 environ" },
+        "display_wide": { "name": "Cofo Peshka Variable", "provider": "Adobe Fonts (Contrast Foundry)", "license": "commerciale", "axes": "wdth 85–134, wght 500–900", "usage": "Titres de section (wdth 134, wght 900, 38–40 px), boutons (wdth 85, wght 500, 17–20 px), menu (wdth 85, wght 900)" },
+        "display_narrow": { "name": "Owners Narrow / XNarrow / Wide / XWide / XXWide", "provider": "Adobe Fonts (OH no Type Co)", "license": "commerciale", "usage": "Chiffres : jours et scores des cartes de match (Narrow 900, 32–38 px), rang du classement (XWide 700, 26 px), surtitre #TOUSOLB (Narrow 400, 43 px, capitales, +2 px)" }
+      },
+      "scale_px": [14, 15, 16, 17, 18, 20, 22, 26, 32, 38, 40, 43],
+      "body": "17 px / 1.75 (29,75 px), Fira Sans 400",
+      "headings": "Capitales, très larges, graisse 900 ; alternance or / blanc sur fond bordeaux",
+      "uppercase": "Généralisé pour les titres, dates (« 11 DÉC »), titres d'articles (19,2 px, wdth 85, wght 900)"
+    },
+    "spacing": {
+      "presets_px": [10, 20, 30, "clamp(30,5vw,50)", "clamp(30,7vw,70)", "clamp(50,7vw,90)", "clamp(70,10vw,140)"],
+      "content_max_width": "1600px",
+      "gutter": "20px",
+      "density": "aérée (site vitrine)"
+    },
+    "shape": {
+      "radius": { "button": "90px (pilule)", "button_alt": "50px / 999px", "card": "15px", "logo": "50%", "small": "3px / 5px" },
+      "borders": "Contours 1–2 px bordeaux sur les boutons ; 1 px or sur les cartes de match ; ligne du club dans le classement cerclée de blanc"
+    },
+    "elevation": {
+      "shadows": ["0 2px 8px rgba(0,0,0,.2)", "0 0 15px rgba(0,0,0,.35)", "0 0 40px rgba(0,0,0,.15)"],
+      "approach": "Peu d'ombres ; profondeur obtenue par photos et voiles colorés"
+    },
+    "components": {
+      "header": "Blanc, logo-blason centré à gauche, bouton menu circulaire à contour bordeaux, icônes billetterie et boutique",
+      "hero": "Photo plein écran, surtitre #TOUSOLB or, titre XXL en contour/transparence or « TOUS EN JAUNE ! », bandeau « Rendez-vous » or",
+      "match_card": "Carte 15 px : date en grand (jour + mois en capitales étroites), deux équipes avec logo rond et score ; passé = bordeaux 60 % + contour or ; à venir = fond or, texte bordeaux, coupe diagonale, bouton Réserver",
+      "standings": "Lignes sombres semi-transparentes, rang en police très large, logo rond, nom gras 22 px, V en 800 et D en 400 ; ligne du club cerclée de blanc",
+      "news_card": "Carte blanche 15 px, photo carrée, date en capitales 14 px, titre en capitales larges 19 px, bouton pilule « Lire l'article »",
+      "buttons": "Pilule blanche, texte bordeaux, contour 2 px bordeaux, Cofo Peshka wdth 85",
+      "carousel": "Défilement horizontal avec barre de progression or"
+    }
+  },
+  "design_style": {
+    "mood": "Énergique, fier, populaire : un club qui s'adresse à ses supporters",
+    "personality": "Bordeaux profond et or éclatant ; titrage massif en capitales ; photos d'action plein cadre",
+    "composition": "Sections pleine largeur alternées, carrousels, superpositions texte sur photo",
+    "imagery": "Photos de match (maillots jaunes), joueurs détourés, logos d'équipes ronds",
+    "voice": "Exclamatif, communautaire (#TousOLB, « Tous en jaune ! », « Victoooire »)",
+    "ornamentation": "Moyenne à forte : textures, grain, dégradés, coupes diagonales"
+  },
+  "visual_effects": {
+    "texture": { "enabled": true, "notes": "Fond « olby-bg-colors.jpg » et texture jaune « bg-yellow-classement.png » derrière le classement" },
+    "gradients": { "enabled": true, "notes": "Dégradé oklch transparent → bordeaux sur photo" },
+    "carousel": { "enabled": true, "notes": "Embla carousel, barre de progression or" },
+    "webgl_canvas_3d": { "enabled": false },
+    "scroll_effects": { "enabled": false, "notes": "Rien de notable au-delà du défilement des carrousels" },
+    "overview": { "effect_intensity": "moyenne", "performance_tier": "léger" }
+  }
+}
