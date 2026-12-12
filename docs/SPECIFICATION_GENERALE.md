@@ -1,14 +1,21 @@
 # Spécification fonctionnelle et technique générale
 
-**Application d'analyse vidéo et statistique du jeu — Orléans Loiret Basket (OLB)**
+**OLB Analytics — application d'analyse vidéo et statistique du basket (client pilote : Orléans Loiret Basket)**
 
 | Élément | Valeur |
 |---|---|
-| Version | 0.1 — brouillon soumis à revue |
+| Version | 0.2 — brouillon soumis à revue |
 | Date | 12 décembre 2026 |
-| Auteur | Claude, pour Clément (porteur du projet) |
+| Auteur | Claude, pour Clément (porteur et propriétaire du produit) |
 | Statut | À relire et valider par Clément ; les hypothèses marquées **H-xx** et les questions **Q-xx** attendent une confirmation |
 | Documents de référence | Document de cadrage `OLB_Projet_Dashboard_Analytics_Basket.md` (16 sections, la section 16 faisant référence) ; note de synthèse du spike `docs/NOTE_SYNTHESE.md` ; procédure de test `docs/PROCEDURE_TEST.md` |
+
+### Historique des versions
+
+| Version | Date | Changements |
+|---|---|---|
+| 0.1 | 12/12/2026 | Première version, rédigée sous hypothèses (caméra fixe prioritaire, démonstrateur personnel) |
+| 0.2 | 12/12/2026 | Intégration des réponses de Clément : **produit commercial** dont il est propriétaire, client pilote OLB ; **vidéo de diffusion en priorité**, caméra fixe en appui ; **premier cas d'usage = une possession finie par un tir** ; **plusieurs postes** dès le départ ; développement appuyé sur les **skills Claude**. Conséquences : section 2.5 (synthèse des changements), feuille de route réordonnée (section 11), licences traitées comme décision (9.8), droits de diffusion et RGPD commercial (8.6, 13), distribution signée dès la phase 1 (8.4), méthode de développement (section 15) |
 
 ---
 
@@ -29,7 +36,8 @@
 12. [Stratégie de qualité, de test et de mesure](#12-stratégie-de-qualité-de-test-et-de-mesure)
 13. [Risques](#13-risques)
 14. [Hypothèses, points ouverts et questions](#14-hypothèses-points-ouverts-et-questions)
-15. [Glossaire](#15-glossaire)
+15. [Méthode de développement assistée par les skills Claude](#15-méthode-de-développement-assistée-par-les-skills-claude)
+16. [Glossaire](#16-glossaire)
 - [Annexe A — Ontologie des événements de jeu](#annexe-a--ontologie-des-événements-de-jeu)
 - [Annexe B — Catalogue des indicateurs statistiques](#annexe-b--catalogue-des-indicateurs-statistiques)
 - [Annexe C — Traçabilité avec le document de cadrage](#annexe-c--traçabilité-avec-le-document-de-cadrage)
@@ -74,102 +82,123 @@ Phase : numéro de phase de la feuille de route 16.10 (0 à 5) à laquelle l'exi
 
 ### 1.1 La destination en une phrase
 
-Une **application unique, installée sur les postes du staff (macOS et Windows), qui transforme une vidéo filmée en caméra fixe en données de jeu fiables** (positions, possessions, tirs, passes), **validées rapidement par un humain**, et qui les restitue **sous forme de statistiques, de vues tactiques, de rejeux et de clips toujours reliés à l'image vidéo correspondante**.
+Un **produit logiciel**, dont Clément est propriétaire, installé sur les postes du staff d'un club (macOS et Windows), qui **transforme une vidéo de match — d'abord une vidéo de diffusion, puis une vidéo de caméra fixe — en données de jeu fiables** (possessions, tirs, passes, positions), **validées rapidement par un humain**, et qui les restitue **sous forme de statistiques, de rejeux 2D et de clips toujours reliés à l'image vidéo**. L'Orléans Loiret Basket en est le **client pilote** ; le produit a vocation à être **vendu** à d'autres clubs.
 
 ### 1.2 La chaîne de valeur
 
 ```
- Captation          Ingestion        Reconnaissance        Validation         Données de jeu        Restitution
- (caméra fixe,  ->  (bibliothèque, -> (calibration,     ->  (humain dans   ->  (possessions,     ->  (tableaux de bord,
-  diffusion)         copie de          détection, suivi,     la boucle,          tirs, passes,         rejeu 2D, clips,
-                     travail H.264)    équipes, ballon,      corrections         positions, stats)     scouting, rapports)
-                                       événements)           tracées)
-                                                                 |
-                                                                 +--> données étiquetées --> amélioration des modèles
+ Vidéo            Ingestion         Compréhension        Reconnaissance       Validation        Données de jeu       Restitution
+ (diffusion,  ->  (bibliothèque, -> de la vidéo      ->  (joueurs, équipes, -> (humain dans -> (possessions,    -> (tableaux de bord,
+  caméra fixe)     copie de          (plans, terrain      ballon, tirs,         la boucle,       tirs, passes,       rejeu 2D, clips,
+                   travail H.264)    par image, bandeau   passes, possessions)  corrections      positions, stats)   scouting, rapports)
+                                     de score)                                  tracées)
+                                                                                    |
+                                                                                    +--> données étiquetées --> amélioration des modèles
 ```
 
-Le point clé, déjà identifié dans le cadrage (section 10) : **la question n'est pas « la machine sait-elle tout reconnaître ? » mais « combien de temps humain faut-il pour obtenir des données exploitables ? »**. L'application est donc conçue autour de la **validation assistée** : la machine propose, l'humain confirme ou corrige en quelques secondes, et chaque correction améliore les modèles.
+L'étape « compréhension de la vidéo » est **nouvelle en version 0.2** : une vidéo de diffusion alterne plans larges, gros plans, ralentis et coupures. Avant toute reconnaissance, il faut découper la vidéo en plans, ne garder que les plans exploitables, et recalculer la position du terrain **à chaque image** puisque la caméra bouge et zoome.
 
-### 1.3 Ce que le staff peut faire à l'issue de chaque phase
+Le point clé, déjà identifié dans le cadrage (section 10), reste valable : **la question n'est pas « la machine sait-elle tout reconnaître ? » mais « combien de temps humain faut-il pour obtenir des données exploitables ? »**. Le produit est donc conçu autour de la **validation assistée** : la machine propose, l'humain confirme ou corrige en quelques secondes, et chaque correction améliore les modèles.
+
+### 1.3 Ce que le staff peut faire à l'issue de chaque phase (feuille de route v0.2)
 
 | Phase | Ce qui est livré | Ce que le staff peut faire concrètement |
 |---|---|---|
-| **0 — Spike** (livré) | Socle Tauri + moteur Python + lecteur avec calque synchronisé | Rien encore : c'est une preuve technique (installation sans Python, calque exact image par image sur macOS et Windows) |
-| **1 — POC vision** | Import d'une vidéo, calibration du terrain, suivi des joueurs, équipes, vue tactique 2D, vidéo annotée | Voir un exercice d'entraînement ou une séquence de match **avec les joueurs suivis et placés sur un terrain 2D** ; obtenir des distances parcourues et des cartes d'occupation |
-| **2 — Statistiques et bibliothèque** | Référentiels (saisons, effectif, matchs), import des données publiques, tableaux de bord, **codage manuel des événements** (proposé, voir 1.4) | Consulter les **indicateurs de match, de joueur et de saison** dans l'application ; coder les faits de jeu à la main en regardant la vidéo ; cliquer sur un indicateur pour voir les actions correspondantes |
-| **3 — Ballon, possessions, tirs** | Détection du ballon, segmentation en possessions, position et résultat des tirs, validation assistée | Obtenir **la carte de tirs d'un match avec chaque tir relié à son clip**, après une validation de l'ordre de quelques dizaines de minutes (cible à mesurer) |
-| **4 — Passes, schémas, rejeu** | Passes, réseaux de passes, détection de schémas simples, règles de coaching, rejeu animé, rapports | **Rejouer une possession** sur le terrain 2D, voir les réseaux de passes, recevoir des constats automatiques fondés sur les règles du coach, produire un rapport post-match |
-| **5 — Scouting et industrialisation** | Vidéos adverses, calibration par image, installateurs signés, mises à jour, rôles, conformité | **Préparer un adversaire** à partir de ses vidéos ; utiliser l'application au quotidien sur plusieurs postes, avec mises à jour automatiques |
+| **0 — Spike** (livré) | Socle Tauri + moteur Python + lecteur avec calque synchronisé | Rien encore : preuve technique (installation sans Python, calque exact image par image sur macOS et Windows) |
+| **1 — Tranche verticale « une possession finie par un tir »** | Sur une vidéo de diffusion : découpage en plans, calibration du terrain par image (assistée), joueurs et équipes, ballon et tir (assistés), fiche de possession, rejeu 2D ; installateurs **signés** et mise à jour automatique | Sélectionner une possession d'un match diffusé, obtenir **le tireur, la position et le résultat du tir, les passes et le rejeu 2D de la possession**, reliés au clip, après une courte validation |
+| **2 — Match complet et statistiques** | Toutes les possessions d'un match diffusé, files de validation, codage manuel, bibliothèque, référentiels, tableaux de bord, clips et playlists | Obtenir **la carte de tirs et les possessions d'un match entier**, consulter les indicateurs, cliquer sur un chiffre pour voir les actions |
+| **3 — Passes, schémas, rejeu, rapports** | Passes et réseaux de passes, schémas simples, règles de coaching, rapports post-match et adverses | **Rejouer toutes les possessions**, recevoir des constats fondés sur les règles du coach, produire un rapport post-match ou adverse |
+| **4 — Caméra fixe et entraînements** | Calibration unique, suivi des 10 joueurs en continu, chasubles, indicateurs physiques | Analyser les **entraînements** et obtenir des données complètes (tous les joueurs visibles en permanence) sur les matchs à domicile |
+| **5 — Commercialisation et réseau** | Configuration multi-clubs, licences d'utilisation, mode serveur local (tablette), synchronisation entre postes | Déployer le produit **dans d'autres clubs** ; travailler à plusieurs sur une même bibliothèque |
 
-### 1.4 Trois propositions structurantes de ce document
+Conséquence favorable du choix de la diffusion : **le scouting adverse utilise la même technologie que l'analyse des matchs de l'OLB**. Il n'est donc plus un chantier séparé de fin de projet : il est disponible dès la phase 2, sous réserve des droits sur les vidéos.
 
-Ces propositions découlent de l'analyse et **ne sont pas encore validées** ; elles sont signalées pour être challengées.
+### 1.4 Propositions structurantes de ce document
 
-1. **Introduire le codage manuel des événements dès la phase 2** (module M07). C'est la pratique de référence des analystes vidéo (outils du marché de type « tagging ») et c'est un **filet de sécurité** : l'application apporte de la valeur au staff même si la détection automatique du ballon et des tirs reste imparfaite. Le même modèle d'événements sert au codage manuel et à la reconnaissance automatique ; les événements codés à la main deviennent en outre des **données d'entraînement et de mesure** pour les phases 3 et 4.
-2. **Séparer strictement les résultats de la machine et les corrections humaines** (couches « analyse » et « validation », section 7.4). Relancer une analyse avec un meilleur modèle ne doit jamais effacer les corrections déjà faites.
-3. **Privilégier des modèles et des bibliothèques sous licence permissive** (Apache-2.0, MIT, BSD) pour tout ce qui est distribué dans l'installateur, et réserver les composants AGPL (YOLO d'Ultralytics notamment) à l'expérimentation non distribuée, tant que la question de la licence n'est pas tranchée (section 9.8).
+Ces propositions ne sont pas toutes validées ; elles sont signalées pour être challengées.
+
+1. **Tranche verticale d'abord** (nouveau en 0.2). Le premier cas d'usage choisi par Clément (une possession finie par un tir) traverse toutes les couches. La phase 1 le réalise de bout en bout, **en mode semi-automatique** (l'humain peut corriger la calibration, le ballon ou le tireur), plutôt que de perfectionner chaque brique séparément. On automatise ensuite là où la mesure montre que le temps humain est le plus élevé.
+2. **Codage manuel des événements dès la phase 2** (module M07) : filet de sécurité si la reconnaissance automatique reste imparfaite sur la diffusion, et source de données d'entraînement.
+3. **Séparation stricte des résultats de la machine et des corrections humaines** (section 7.4) : relancer une analyse avec un meilleur modèle n'efface jamais le travail de validation.
+4. **Aucun composant sous licence AGPL ou GPL dans le produit distribué** (décision proposée D-14, section 9.8) : incompatible avec un produit propriétaire vendu.
+5. **Le produit n'enregistre pas lui-même les flux protégés** (décision proposée D-15, section 5.2) : il importe des fichiers dont l'utilisateur détient les droits d'usage. C'est une condition pour pouvoir le vendre.
 
 ---
 
 ## 2. Miroir de compréhension
 
-Cette section répond directement à la question « as-tu tous les éléments de compréhension du projet ? ». Elle distingue quatre niveaux de certitude.
+Cette section répond directement à la question « as-tu tous les éléments de compréhension du projet ? ». Elle distingue quatre niveaux de certitude, puis récapitule ce que les réponses de Clément du 12 décembre 2026 ont changé.
 
 ### 2.1 Ce qui est décidé (et ne sera pas rouvert sans raison forte)
 
 | Réf. | Décision | Source |
 |---|---|---|
 | D-01 | Application **unique** : lecture vidéo, reconnaissance, validation, statistiques, scouting et rapports dans le même outil | Cadrage 12.1 et 16.1 |
-| D-02 | **Installable sur macOS et Windows**, sans prérequis technique (ni Python ni ligne de commande) | Cadrage 16.1 |
+| D-02 | **Installable sur macOS et Windows**, sans prérequis technique (ni Python ni ligne de commande), **sur plusieurs postes** | Cadrage 16.1 ; réponse 3 de Clément |
 | D-03 | **Power BI abandonné** ; Supabase seulement en option de synchronisation | Cadrage 16.1, 16.4 |
 | D-04 | Socle **Tauri 2** (Electron en repli), interface **React 19 + TypeScript + Vite**, graphiques **ECharts / D3**, calque et rejeu **PixiJS / Canvas** | Cadrage 16.3, spike |
 | D-05 | Moteur **Python** (FastAPI, ONNX Runtime) empaqueté en **sidecar PyInstaller**, à l'écoute sur 127.0.0.1 avec jeton de session | Cadrage 16.4, spike |
 | D-06 | **SQLite** pour les données transactionnelles, **Parquet + DuckDB** pour l'analytique (positions, événements) | Cadrage 16.5 |
 | D-07 | **Local d'abord** : aucune donnée ne quitte le poste par défaut | Cadrage 16.4, 16.9 |
-| D-08 | Priorité à la **caméra fixe** : entraînements, puis matchs à domicile ; le scouting sur vidéos de diffusion vient en dernier | Cadrage 12.5 |
+| D-08 | **Vidéo de diffusion en priorité** (match diffusé en streaming), **caméra fixe ensuite, en appui** | Réponse 2 de Clément (remplace la priorité caméra fixe du cadrage 12.5) |
 | D-09 | NitoMatch (AGPL-3.0) est une **référence d'architecture uniquement** : aucun code n'est repris | Cadrage 12.3, 12.8 |
 | D-10 | Synchronisation du calque par `requestVideoFrameCallback`, image *n* = `floor(mediaTime × fps + 0,01)`, positionnement à `(n + 0,5) / fps` ; exactitude mesurée à 100 % sur macOS (WebKit) et Windows (WebView2) | Spike, note de synthèse 4.4 |
 | D-11 | **Tauri retenu** à l'issue du spike (règle de décision atteinte) | Spike |
 | D-12 | Intégration continue GitHub Actions en matrice **macOS arm64 + Windows x64**, avec contrôle des licences (`pip-licenses --fail-on`) | Spike |
 | D-13 | Terrain de référence **FIBA 28 × 15 m** | Cadrage 11.4 |
+| D-16 | **Produit propriétaire** de Clément, client pilote OLB, **destiné à la vente** | Réponses 1 et 4 de Clément |
+| D-17 | **Premier cas d'usage** : reconnaissance et analyse d'une **possession de jeu finie par un tir** | Réponse 5 de Clément |
+| D-18 | Développement appuyé au **maximum sur les skills Claude** disponibles (méthode, section 15) | Message de Clément |
+
+**Décisions proposées, en attente de validation par Clément** :
+
+| Réf. | Décision proposée | Raison |
+|---|---|---|
+| D-14 | **Exclure du produit distribué tout composant AGPL ou GPL**, en particulier YOLO d'Ultralytics (code et poids), au profit de détecteurs sous licence Apache-2.0 ou MIT ; FFmpeg en build LGPL | L'AGPL imposerait de publier le code source du produit vendu ; la seule alternative est une licence commerciale Ultralytics payante (section 9.8) |
+| D-15 | **Le produit ne capture pas les flux de diffusion protégés** ; il importe des fichiers vidéo dont l'utilisateur (le club) détient les droits d'usage | Vendre un outil de captation de flux protégés exposerait Clément juridiquement (section 5.2 et R-08) |
 
 ### 2.2 Ce qui est compris (interprétation du besoin, sans ambiguïté majeure)
 
-- Le projet est **personnel** à ce stade, porté par Clément, distinct de la plateforme bénévoles de l'OLB ; il vise à terme un usage **par le staff sportif** de l'OLB (LNB Élite 2, salle CO'Met Arena).
-- La finalité est l'**aide à la décision sportive** : améliorer le jeu de l'équipe, suivre la progression individuelle, préparer les adversaires. La communication publique n'est pas l'objectif premier.
-- L'**avantage concurrentiel** ne vient pas des modèles (accessibles à tous) mais de la captation systématique, de l'intégration au travail du staff, de la boucle de validation et de la rapidité de restitution (cadrage 12.11).
-- Le **lien systématique entre une donnée et son image vidéo** est la valeur différenciante par rapport à un tableau de bord classique : tout chiffre doit pouvoir être « ouvert » en clips.
+- Le projet est un **produit personnel** de Clément, distinct de la plateforme bénévoles de l'OLB. **Le staff de l'OLB n'est pas encore informé** : le produit doit être suffisamment abouti pour être **présenté** puis **proposé** au club (LNB Élite 2, salle CO'Met Arena), puis à d'autres clubs.
+- La finalité pour le client est l'**aide à la décision sportive** : améliorer le jeu de l'équipe, suivre la progression individuelle, préparer les adversaires.
+- La finalité pour Clément est double : un outil qui fonctionne réellement, et un **produit commercialisable** (propriété intellectuelle maîtrisée, licences compatibles, installation et mise à jour professionnelles).
+- Le **lien systématique entre une donnée et son image vidéo** est la valeur différenciante : tout chiffre doit pouvoir être « ouvert » en clips.
 - Le principe directeur est « **mesurer avant d'investir** » : chaque phase se termine par une mesure de qualité qui conditionne la suivante.
 
 ### 2.3 Ce qui est supposé (hypothèses de rédaction)
 
-Les hypothèses ci-dessous permettent de rédiger sans attendre. Chacune est reprise en section 14 avec son impact si elle se révèle fausse.
-
 | Réf. | Hypothèse |
 |---|---|
-| H-01 | Le premier utilisateur réel est **un analyste vidéo ou un entraîneur adjoint** sur un seul poste ; les autres membres du staff consultent ensuite |
-| H-02 | La version 1 est **mono-poste** (une bibliothèque locale par poste) ; le partage entre postes passe par export / import, puis par une synchronisation optionnelle en phase 5 |
-| H-03 | L'interface est **en français uniquement** en version 1, mais les textes sont externalisés pour permettre l'anglais (joueurs et entraîneurs étrangers) |
-| H-04 | Le **fonctionnement hors ligne est obligatoire** pour tout le cœur de l'application ; seuls l'import de données publiques, la mise à jour et le téléchargement des modèles nécessitent Internet |
-| H-05 | La vidéo de caméra fixe est en **1080p, H.264, 25 ou 50 images/s**, une seule caméra couvrant tout le terrain ; la configuration à deux caméras (une par demi-terrain) est traitée plus tard |
-| H-06 | Le traitement lourd s'exécute sur **un poste Windows équipé d'un GPU NVIDIA** ; les Mac (Apple Silicon) servent à la consultation et à la validation, et peuvent traiter plus lentement (CoreML) |
-| H-07 | Il n'y a **pas d'usage au banc pendant les matchs** en version 1 ; le mode serveur local pour tablette est une option de phase 5 |
-| H-08 | Les **joueurs mineurs** peuvent apparaître (centre de formation, entraînements communs) ; le dispositif RGPD doit le prévoir dès la phase 1 |
-| H-09 | La saison régulière d'Élite 2 compte de l'ordre de **34 journées, soit environ 17 matchs à domicile**, auxquels s'ajoutent d'éventuels matchs de phase finale ou de coupe (à vérifier) |
-| H-10 | Le **chronomètre officiel** et le score ne sont pas lisibles de façon fiable sur une vidéo de caméra fixe ; l'alignement sur le temps de jeu se fait par repères manuels (début et fin de période) ou par import d'une feuille de match |
+| H-01 | Le premier utilisateur au club sera **un entraîneur adjoint ou un analyste vidéo** ; tant que le club n'est pas informé, Clément joue le rôle d'utilisateur |
+| H-02 | La version 1 fonctionne avec **une bibliothèque locale par poste** ; le partage entre postes passe par export / import, puis par une synchronisation optionnelle (phase 5). « Duplicable sur plusieurs postes » est compris comme « installable et configurable sur plusieurs postes », pas comme « base partagée en temps réel » (Q-06) |
+| H-03 | L'interface est **en français** en version 1, avec les textes externalisés ; l'**anglais** devient probable si le produit est vendu hors de France |
+| H-04 | Le **fonctionnement hors ligne** est obligatoire pour tout le cœur de l'application ; seuls l'import de données publiques, l'activation de licence, la mise à jour et le téléchargement des modèles nécessitent Internet |
+| H-05 | La vidéo de diffusion source est en **1080p, 25 ou 50 images/s**, issue d'une diffusion de type LNB TV ; la caméra fixe éventuelle (phase 4) est en 1080p, une caméra plein terrain |
+| H-06 | Le **poste de Clément** sert au développement et aux tests ; les postes cibles du club ne sont pas connus. Le produit doit donc fonctionner sur un portable sans GPU dédié (plus lentement) et tirer parti d'un GPU NVIDIA ou d'un Mac Apple Silicon s'il est présent |
+| H-07 | Pas d'**usage au banc** pendant les matchs en version 1 |
+| H-08 | Des **joueurs mineurs** peuvent apparaître (vidéos d'espoirs, entraînements communs) ; le dispositif RGPD le prévoit |
+| H-09 | La saison régulière d'Élite 2 compte de l'ordre de **34 journées** (à vérifier) |
+| H-10 | Sur la diffusion, le **bandeau de score** (score, période, chronomètre) est lisible par OCR et permet d'aligner le temps vidéo sur le temps de jeu ; sur caméra fixe, l'alignement se fait par repères manuels |
 
 ### 2.4 Ce qui est inconnu (zones d'ombre franches)
 
-Ces points ne peuvent pas être comblés par une hypothèse raisonnable : ils dépendent du club ou de choix personnels de Clément. Ils sont détaillés en section 14.3.
+1. **Les droits sur les vidéos de diffusion** : les conditions d'utilisation de LNB TV (ou de la plateforme qui diffuse l'Élite 2) autorisent-elles l'enregistrement et l'analyse, a fortiori dans un produit commercial ? C'est désormais **le point dur n° 1** (R-08, Q-10).
+2. **La façon dont Clément obtient aujourd'hui les vidéos** (abonnement, outil d'enregistrement, qualité, présence de DRM) (Q-10).
+3. **Le cadre contractuel** : compatibilité avec le contrat de travail de Clément (clause d'exclusivité, propriété des créations), structure juridique de commercialisation (Q-04).
+4. **Le moment et la manière de présenter le produit au club**, et l'existence d'outils déjà utilisés par le staff (benchmark, R-13).
+5. **Le budget** pour les coûts récurrents désormais nécessaires dès la phase 1 : signature des installateurs macOS et Windows, éventuelle licence de modèle, stockage (Q-08).
+6. La **philosophie de jeu du coach** (vocabulaire des systèmes, règles tactiques), à recueillir une fois le club approché.
 
-1. **L'accès au club** : le staff est-il informé du projet, intéressé, et qui serait le sponsor et le premier utilisateur ?
-2. **L'existence d'une captation** : une caméra fixe est-elle installée à la CO'Met Arena ou au gymnase d'entraînement ? Sinon, qui filme, avec quel matériel ? **Sans vidéo réelle en caméra fixe, la phase 1 ne peut pas mesurer son critère de sortie.**
-3. **Le matériel disponible** : postes du staff (macOS, Windows), GPU, capacité de stockage.
-4. **Le cadre du projet** : démonstrateur personnel ou outil destiné au club, et sous quel cadre contractuel. Ce choix conditionne les licences acceptables, la signature des installateurs et les obligations RGPD.
-5. **Le premier cas d'usage** à fort impact pour le coach, que le cadrage recommande de choisir avant de s'éparpiller.
-6. **Le budget** acceptable pour les coûts récurrents (compte développeur Apple, certificat de signature Windows, éventuelle licence commerciale de modèle, stockage).
-7. **Les droits sur les vidéos adverses** (LNB TV, échanges entre clubs) pour le scouting.
-8. La **philosophie de jeu du coach** (vocabulaire des systèmes, règles tactiques), indispensable aux règles de coaching et à la nomenclature des schémas.
+### 2.5 Ce que les réponses du 12 décembre 2026 ont changé
+
+| Réponse de Clément | Avant (v0.1) | Après (v0.2) | Coût ou conséquence à assumer |
+|---|---|---|---|
+| Staff non informé ; produit personnel à proposer au club | Hypothèse d'un utilisateur au club dès la phase 1 | Clément est l'utilisateur de référence jusqu'à la présentation au club ; ajout d'un **jalon de présentation** (J1b) | Pas de retour du staff avant la présentation : risque de construire à côté du besoin (R-02) ; le benchmark du marché devient prioritaire |
+| Produit propriétaire, destiné à la vente | Démonstrateur, licences « à trancher » | **Décision D-14** (pas d'AGPL / GPL), **D-15** (pas de captation de flux protégés), configuration **multi-clubs**, propriété intellectuelle, RGPD d'éditeur (8.6) | Pas de YOLO d'Ultralytics sans licence payante ; obligations d'éditeur (support, mises à jour, conformité) |
+| Pas de caméra fixe ; priorité à un match diffusé | Caméra fixe prioritaire, diffusion en phase 5 | **Diffusion en priorité** : découpage en plans, calibration par image, OCR du bandeau, gestion des ralentis dès la phase 1 ; caméra fixe en phase 4 | Techniquement **plus difficile** : joueurs hors champ, caméra mobile, ralentis ; plus de validation humaine par possession ; **droits de diffusion** à sécuriser (R-08) ; en contrepartie, le scouting adverse arrive plus tôt et le chronomètre devient lisible |
+| Poste de Clément pour le développement, duplicable sur plusieurs postes | Mono-poste, signature en phase 5 | **Installateurs signés, mise à jour automatique et configuration de déploiement dès la phase 1** (ENF-16, ENF-17) | Coûts récurrents de signature (compte développeur Apple, signature Windows) engagés dès la phase 1 |
+| Premier cas d'usage : une possession finie par un tir | MVP proposé : carte de tirs d'un match en caméra fixe | **Tranche verticale** sur une possession, de la vidéo au rejeu 2D (phase 1) | La phase 1 touche toutes les couches (ballon, tir, passes) en mode assisté, au lieu de la seule détection des joueurs |
+| Utiliser un maximum de skills Claude | — | **Section 15** : méthode de développement, skill par activité et par lot | — |
 
 ---
 
@@ -177,7 +206,7 @@ Ces points ne peuvent pas être comblés par une hypothèse raisonnable : ils d�
 
 ### 3.1 Énoncé de vision
 
-> Pour le staff sportif de l'Orléans Loiret Basket, qui doit analyser ses matchs, ses entraînements et ses adversaires avec des moyens humains limités, l'application OLB Analytics est un **outil d'analyse vidéo et statistique local et unique** qui **transforme la vidéo en données de jeu fiables et reliées à l'image**. Contrairement aux statistiques publiques (agrégées, sans lien vidéo) et aux outils de codage manuel (chronophages), elle **automatise l'essentiel de la reconnaissance**, laisse l'humain **valider en quelques secondes**, et restitue l'information dans le **vocabulaire et selon les règles du coach**.
+> Pour le staff sportif d'un club de basket professionnel — à commencer par l'Orléans Loiret Basket, client pilote —, qui doit analyser ses matchs, ses entraînements et ses adversaires avec des moyens humains limités, OLB Analytics est un **outil d'analyse vidéo et statistique local et unique** qui **transforme la vidéo en données de jeu fiables et reliées à l'image**. Contrairement aux statistiques publiques (agrégées, sans lien vidéo) et aux outils de codage manuel (chronophages), elle **automatise l'essentiel de la reconnaissance**, laisse l'humain **valider en quelques secondes**, et restitue l'information dans le **vocabulaire et selon les règles du coach**.
 
 ### 3.2 Objectifs
 
@@ -196,8 +225,9 @@ Les cibles ci-dessous sont **des propositions**, à affiner avec le staff et à 
 
 | Indicateur | Mesure | Cible proposée (version 1) |
 |---|---|---|
-| Temps de validation d'un match à domicile (tirs et possessions) | Chronomètre sur 3 matchs | ≤ 45 min pour un match de 40 min de jeu effectif |
-| Placement des joueurs (caméra fixe) | Proportion de joueurs placés à moins de 1 m de leur position réelle, sur un échantillon étiqueté | ≥ 90 % |
+| Temps de validation d'une possession finie par un tir (diffusion, premier cas d'usage) | Chronomètre sur 20 possessions | ≤ 2 min en moyenne |
+| Temps de validation d'un match (tirs et possessions) | Chronomètre sur 3 matchs | ≤ 60 min en diffusion, ≤ 45 min en caméra fixe |
+| Placement des joueurs visibles (diffusion et caméra fixe) | Proportion de joueurs placés à moins de 1 m de leur position réelle, sur un échantillon étiqueté | ≥ 90 % |
 | Continuité du suivi | IDF1 (section 12.3) sur un échantillon étiqueté | ≥ 0,75 avant correction, 1,0 après validation |
 | Rappel des tirs | Tirs détectés / tirs réels | ≥ 90 % avant validation |
 | Exactitude des données validées | Comparaison avec la feuille de match officielle (points, tirs tentés et réussis) | Écart nul sur les totaux |
@@ -247,27 +277,31 @@ La conception suit le rythme d'une semaine type avec un match le samedi.
 
 ### 4.4 Cas d'usage prioritaires
 
+Les phases indiquées suivent la feuille de route v0.2 (section 11).
+
 | Réf. | Cas d'usage | Acteur | Phase | Priorité |
 |---|---|---|---|---|
-| UC-01 | Importer une vidéo d'entraînement ou de match et la rattacher à une séance ou à un match | Analyste | 1 | M |
-| UC-02 | Calibrer le terrain (4 coins ou plus) et vérifier la projection sur la vue 2D | Analyste | 1 | M |
+| UC-01 | Importer une vidéo de match diffusé (ou d'entraînement) et la rattacher à un match ou une séance | Analyste | 1 | M |
+| UC-02 | Calibrer le terrain : valider la calibration proposée image par image sur la diffusion, ou placer 4 points sur une caméra fixe | Analyste | 1 (diffusion), 4 (fixe) | M |
 | UC-03 | Lancer l'analyse automatique et suivre sa progression | Analyste | 1 | M |
 | UC-04 | Visualiser la vidéo avec le calque des joueurs et la vue tactique 2D synchronisée | Tous | 1 | M |
 | UC-05 | Corriger une identité de joueur sur une piste entière en une action | Analyste | 1 | M |
-| UC-06 | Consulter les distances parcourues et l'occupation du terrain par joueur pour une séance | Préparateur physique | 1–2 | S |
+| UC-20 | **Analyser une possession finie par un tir** : bornes de la possession, porteurs successifs, passes, tireur, position et résultat du tir, rejeu 2D, clip | Analyste, coach | **1** | **M** |
 | UC-07 | Consulter le tableau de bord d'un match et cliquer sur un indicateur pour voir les clips correspondants | Coach, adjoints | 2 | M |
 | UC-08 | Coder à la main les faits de jeu d'un match avec un panneau de boutons et des raccourcis | Analyste | 2 | M |
 | UC-09 | Importer les statistiques publiques d'un match et les rapprocher des données vidéo | Analyste | 2 | S |
-| UC-10 | Valider la liste des tirs détectés (position, résultat, tireur) en file d'attente | Analyste | 3 | M |
-| UC-11 | Afficher la carte de tirs d'un joueur sur une saison avec filtres | Coach | 3 | M |
-| UC-12 | Rejouer une possession sur le terrain 2D avec passes et tir | Coach, joueurs | 4 | M |
-| UC-13 | Définir une règle de coaching (par exemple « espacement insuffisant ») et consulter ses occurrences | Coach, adjoints | 4 | S |
-| UC-14 | Produire un rapport post-match PDF avec clips liés | Adjoints | 4 | M |
-| UC-15 | Importer une vidéo de diffusion d'un adversaire et coder ses systèmes avec assistance | Adjoints | 5 | M |
-| UC-16 | Produire un rapport adverse type | Adjoints | 5 | M |
+| UC-10 | Valider la liste des tirs détectés (position, résultat, tireur) en file d'attente | Analyste | 2 | M |
+| UC-11 | Afficher la carte de tirs d'un joueur sur une saison avec filtres | Coach | 2 | M |
 | UC-17 | Créer une playlist de clips pour un joueur et l'exporter en vidéo | Adjoints | 2 | M |
+| UC-15 | Analyser un match diffusé d'un adversaire et coder ses systèmes avec assistance | Adjoints | 2 (codage), 3 (assistance) | M |
 | UC-18 | Sauvegarder et restaurer la bibliothèque | Administrateur | 2 | M |
-| UC-19 | Mettre à jour l'application sans perte de données | Administrateur | 5 | M |
+| UC-12 | Rejouer n'importe quelle possession sur le terrain 2D avec passes et tir | Coach, joueurs | 3 | M |
+| UC-13 | Définir une règle de coaching et consulter ses occurrences | Coach, adjoints | 3 | S |
+| UC-14 | Produire un rapport post-match PDF avec clips liés | Adjoints | 3 | M |
+| UC-16 | Produire un rapport adverse type | Adjoints | 3 | M |
+| UC-06 | Consulter les distances parcourues et l'occupation du terrain par joueur pour une séance (caméra fixe) | Préparateur physique | 4 | S |
+| UC-19 | Installer le produit sur un nouveau poste et le mettre à jour sans perte de données | Administrateur | **1** | M |
+| UC-21 | Configurer le produit pour un nouveau club (équipe propre, couleurs, effectif, licence) | Éditeur (Clément) | 5 | M |
 
 ---
 
@@ -275,32 +309,61 @@ La conception suit le rythme d'une semaine type avec un match le samedi.
 
 ### 5.1 Dans le périmètre de la version 1 (fin de phase 5)
 
-- Application desktop macOS (Apple Silicon ; Intel à confirmer, Q-11) et Windows 10/11 x64.
-- Vidéos de **caméra fixe** (entraînements et matchs à domicile), puis vidéos de **diffusion** (adversaires) avec assistance humaine renforcée.
+- Application desktop macOS (Apple Silicon ; Intel à confirmer, Q-11) et Windows 10/11 x64, **installable et mise à jour sur plusieurs postes**.
+- Vidéos de **diffusion** (matchs de l'équipe et de ses adversaires) en priorité, puis vidéos de **caméra fixe** (matchs à domicile, entraînements).
+- Compréhension de la vidéo de diffusion : découpage en plans, sélection des plans exploitables, détection des ralentis, calibration par image, lecture du bandeau de score.
 - Reconnaissance : terrain, joueurs, arbitres, équipes, numéros (assistés), ballon, possessions, tirs, passes, pertes de balle, rebonds (assistés), schémas simples.
 - Codage manuel des événements, validation assistée, clips, playlists, rejeu 2D, tableaux de bord, scouting, règles de coaching, rapports, exports.
 - Import de données publiques (statistiques de match), sous réserve des conditions d'utilisation des sites.
-- Gestion locale des profils, journal des actions, sauvegarde, conservation des données, mises à jour.
+- Profils locaux, journal des actions, sauvegarde, conservation des données, mises à jour, **configuration par club** et **licences d'utilisation** du produit.
 
 ### 5.2 Hors périmètre de la version 1
 
 | Élément exclu | Raison | Évolution possible |
 |---|---|---|
-| Analyse **en direct** pendant le match | Contraintes de latence, de matériel et d'ergonomie au banc | Codage manuel en direct sur tablette en mode serveur local (après la version 1) |
-| **Captation et enregistrement** vidéo par l'application | Le matériel de captation est hors du logiciel ; l'application importe des fichiers | Pilotage d'une caméra IP (après la version 1) |
-| **Enregistrement automatisé des flux LNB TV** | Risque juridique et technique (DRM, conditions d'utilisation) | Import de fichiers obtenus légalement uniquement |
+| **Capture ou enregistrement des flux de diffusion** (LNB TV ou autre) par l'application | Décision proposée D-15 : un produit vendu ne peut pas embarquer une fonction de contournement des conditions d'utilisation ou des protections (DRM) d'un diffuseur ; l'application **importe des fichiers** obtenus par l'utilisateur dans le respect de ses droits | Partenariat ou licence avec le détenteur des droits ; import depuis une plateforme d'échange vidéo entre clubs si elle existe (à vérifier) |
+| Analyse **en direct** pendant le match | Latence, matériel, ergonomie au banc | Codage manuel en direct sur tablette en mode serveur local (après la version 1) |
+| Pilotage d'une **caméra** | Le matériel de captation est hors du logiciel | Pilotage d'une caméra IP (après la version 1) |
 | Application **web ou mobile** grand public | Pas de besoin identifié ; contraire au principe local d'abord | Mode serveur local pour tablette (phase 5, option) |
 | **Multi-utilisateurs en temps réel** sur une base partagée | Complexité de synchronisation | Synchronisation optionnelle (phase 5) |
-| Données **médicales** ou de blessures | Données de santé (régime renforcé du RGPD) ; non demandé | À n'envisager qu'avec un cadre juridique dédié |
+| Offre **en ligne (SaaS)** hébergeant les vidéos des clubs | Contraire au local d'abord ; obligations d'hébergeur et RGPD lourdes | À reconsidérer selon le marché |
+| Données **médicales** ou de blessures | Données de santé (régime renforcé du RGPD) ; non demandé | Uniquement avec un cadre juridique dédié |
 | Capteurs portés (GPS, cardiofréquencemètres) | Non demandé | Import de fichiers capteurs (après la version 1) |
-| Pose 3D, biomécanique fine du tir | Coût élevé, intérêt à confirmer | Analyse de la gestuelle de tir (après la version 1) |
-| Langues autres que le français | H-03 | Anglais à faible coût si les textes sont externalisés |
+| Pose 3D, biomécanique fine du tir | Coût élevé, intérêt à confirmer | Après la version 1 |
 
-### 5.3 Règle de cadrage du MVP
+### 5.3 Premier cas d'usage et MVP
 
-Conformément au cadrage (12.11 et 16.11), la version utile minimale doit se concentrer sur **un cas d'usage à fort impact pour le coach**. Ce document propose, sous réserve de la réponse à Q-05 :
+Cas d'usage retenu par Clément (D-17) : **la reconnaissance et l'analyse d'une possession de jeu finie par un tir**.
 
-> **MVP proposé** : la **carte de tirs et le découpage en possessions d'un match à domicile en caméra fixe**, validés en moins d'une heure, avec chaque tir et chaque possession reliés à leur clip, et un rapport post-match d'une page. Alternative si l'accès aux matchs est impossible au départ : **l'analyse d'un exercice d'entraînement** (occupation, espacement, distances) filmé en caméra fixe avec chasubles.
+**Définition opérationnelle proposée** (à valider) : pour une possession choisie dans un match diffusé, l'application produit une **fiche de possession** comprenant :
+
+| Élément | Contenu | Niveau d'automatisation visé en phase 1 |
+|---|---|---|
+| Bornes | Image de début (gain du ballon) et de fin (tir) ; période et temps de jeu (bandeau de score) | Proposé automatiquement, ajustable |
+| Équipe en attaque | Équipe en possession | Automatique |
+| Joueurs | Positions sur le terrain 2D des joueurs visibles à chaque image du plan large ; équipe ; identité | Positions et équipes automatiques ; identités attribuées une fois par piste par l'humain, aidées par le numéro lu |
+| Ballon et porteurs | Porteur successif du ballon | Proposé, validé par l'humain |
+| Passes | Passeur, receveur, instant, distance | Déduites des changements de porteur, validées |
+| Tir | Tireur, position (x, y), distance, valeur (2 ou 3 points), résultat, type si possible | Position et tireur proposés ; **résultat confirmé par l'humain** (ou lu sur le bandeau de score) |
+| Contexte | Défenseur le plus proche au moment du tir, durée de la possession, nombre de passes | Calculé |
+| Restitution | Clip de la possession, rejeu 2D animé, fiche exportable | Automatique |
+
+**Critère de succès du MVP** (proposé) : sur un échantillon de **20 possessions finies par un tir** issues d'au moins 2 matchs diffusés, la fiche est complète et exacte après une validation de **moins de 2 minutes par possession** en moyenne (cible à affiner après les premières mesures).
+
+**Limite à connaître** : sur une vidéo de diffusion, **tous les joueurs ne sont pas visibles en permanence** (cadrage serré, joueurs hors champ, coupures, ralentis). Le rejeu 2D d'une possession est donc **partiel** : les joueurs hors champ sont signalés comme tels, et leur position peut être interpolée sur de courtes absences seulement. La caméra fixe (phase 4) lèvera cette limite pour les matchs à domicile.
+
+### 5.4 Exigences liées à la commercialisation
+
+| Réf. | Exigence | Prio. | Phase |
+|---|---|---|---|
+| EF-COM-01 | Aucune donnée propre à l'OLB codée en dur : l'**équipe propre**, ses couleurs, son logo et sa charte de rapport sont des paramètres | M | 1 |
+| EF-COM-02 | **Marque** du produit distincte de celle du club (nom, icône, site), sous réserve des droits sur la marque « OLB » | S | 1 (nom de travail), 5 |
+| EF-COM-03 | **Licence d'utilisation** du produit (contrat de licence utilisateur final) affichée à l'installation | M | 1 (version pilote), 5 |
+| EF-COM-04 | **Activation** par clé de licence liée au club et au nombre de postes, fonctionnant hors ligne après activation | S | 5 |
+| EF-COM-05 | **Mentions de licences tierces** (composants open source et modèles) générées automatiquement et accessibles dans l'application | M | 1 |
+| EF-COM-06 | Canaux de mise à jour (stable, pilote) pour livrer des versions de test au club pilote sans affecter les autres clients | S | 2 |
+| EF-COM-07 | Collecte de diagnostics **uniquement à l'initiative de l'utilisateur** (export d'un paquet de diagnostic), aucune télémétrie par défaut | M | 1 |
+| EF-COM-08 | Documentation utilisateur et guide d'installation livrés avec le produit | M | 2 |
 
 ---
 
@@ -308,24 +371,24 @@ Conformément au cadrage (12.11 et 16.11), la version utile minimale doit se con
 
 ### 6.0 Carte des modules
 
-| Module | Nom | Phase de première livraison | Dépendances |
+| Module | Nom | Phase de première livraison (v0.2) | Dépendances |
 |---|---|---|---|
 | M01 | Bibliothèque et ingestion vidéo | 1 | — |
 | M02 | Référentiels (saisons, compétitions, équipes, effectifs, séances) | 1 (minimal), 2 (complet) | — |
 | M03 | Lecteur vidéo analytique et calques | 0 (socle), 1 | M01 |
-| M04 | Calibration du terrain | 1 | M01, M03 |
-| M05 | Reconnaissance automatique (moteur de vision) | 1 à 5 | M01, M04 |
-| M06 | Validation assistée | 1 (identités), 3 (événements) | M03, M05 |
+| M04 | Calibration du terrain (par image sur la diffusion, unique sur caméra fixe) et compréhension de la vidéo | 1 (diffusion), 4 (caméra fixe) | M01, M03 |
+| M05 | Reconnaissance automatique (moteur de vision) | 1 (tranche verticale) à 4 | M01, M04 |
+| M06 | Validation assistée | 1 (possession), 2 (match) | M03, M05 |
 | M07 | Codage manuel des événements | 2 | M02, M03 |
 | M08 | Statistiques et tableaux de bord | 2 | M02, M06 ou M07 |
-| M09 | Vue tactique 2D et rejeu des possessions | 1 (vue 2D), 4 (rejeu) | M04, M05 |
-| M10 | Clips, playlists et présentation | 2 | M03 |
-| M11 | Scouting adverse | 5 | M05, M07, M10 |
-| M12 | Règles de coaching | 4 | M05, M08 |
-| M13 | Rapports et exports | 2 (exports), 4 (rapports) | M08, M10 |
+| M09 | Vue tactique 2D et rejeu des possessions | 1 (une possession), 3 (complet) | M04, M05 |
+| M10 | Clips, playlists et présentation | 1 (clip de possession), 2 | M03 |
+| M11 | Scouting adverse | 2 (codage), 3 (assisté) | M05, M07, M10 |
+| M12 | Règles de coaching | 3 | M05, M08 |
+| M13 | Rapports et exports | 1 (fiche de possession), 3 (rapports) | M08, M10 |
 | M14 | Import de données publiques | 2 | M02 |
-| M15 | Administration, sécurité et paramètres | 1 (minimal), 5 (complet) | — |
-| M16 | Gestion des modèles et amélioration continue | 3 | M05, M06 |
+| M15 | Administration, sécurité, déploiement et paramètres | 1 (installation, mise à jour, diagnostic), 5 (complet) | — |
+| M16 | Gestion des modèles et amélioration continue | 2 | M05, M06 |
 
 ### 6.1 M01 — Bibliothèque et ingestion vidéo
 
@@ -406,70 +469,81 @@ Conformément au cadrage (12.11 et 16.11), la version utile minimale doit se con
 - **RG-05** : toutes les données affichées en calque sont indexées par numéro d'image ; la conversion temps vidéo ↔ image suit la formule validée par le spike (D-10).
 - **RG-06** : le calque ne doit jamais afficher une donnée d'une image différente de l'image présentée ; en cas d'absence de données pour l'image, le calque est masqué plutôt que décalé.
 
-### 6.4 M04 — Calibration du terrain
+### 6.4 M04 — Compréhension de la vidéo et calibration du terrain
 
-**Objectif** : établir la correspondance entre les pixels de l'image et les coordonnées réelles du terrain (mètres, repère FIBA 28 × 15 m), condition de toutes les mesures spatiales.
+**Objectif** : établir, pour chaque image utile, la correspondance entre les pixels et les coordonnées réelles du terrain (mètres, repère FIBA 28 × 15 m). Sur une **vidéo de diffusion** (priorité v0.2), cela suppose de découper d'abord la vidéo en plans, de ne garder que les plans exploitables, puis de calculer une calibration **par image**. Sur une **caméra fixe** (phase 4), une calibration unique suffit.
 
-**Parcours principal (UC-02)**
+**Parcours principal sur vidéo de diffusion (UC-02)**
 
-1. L'utilisateur ouvre une image représentative de la vidéo.
-2. Il place au moins **4 points de référence** (par défaut les 4 coins du terrain ; à défaut, d'autres points remarquables : intersections ligne de fond / raquette, centre, cercles), éventuellement plus pour améliorer la précision.
-3. Le moteur calcule l'homographie et superpose immédiatement les **lignes théoriques du terrain** sur l'image ; l'utilisateur ajuste visuellement les points.
-4. Un indicateur d'erreur de reprojection (en centimètres) est affiché ; au-delà d'un seuil, l'application signale une calibration douteuse.
-5. La calibration est enregistrée pour la vidéo, et peut être **réutilisée** pour toutes les vidéos d'une même installation de caméra (même salle, même position).
+1. À l'import, le moteur **découpe la vidéo en plans** (détection des changements de plan) et **classe** chaque plan : plan large de jeu (exploitable), plan rapproché, ralenti, public ou banc, habillage graphique, publicité.
+2. Pour chaque plan large, le moteur détecte les **points-clés du terrain** (intersections de lignes, raquette, cercles, ligne médiane) et calcule une **homographie par image**, lissée dans le temps.
+3. L'utilisateur voit sur la frise les plans retenus et exclus, et peut corriger un classement.
+4. Les lignes théoriques du terrain sont superposées à la vidéo ; si elles décrochent, l'utilisateur **corrige la calibration sur une image clé** (placement de 4 points ou plus), et le moteur la propage aux images voisines par suivi du mouvement de caméra.
+5. Un indicateur de qualité (erreur de reprojection estimée) est affiché par plan ; les plans de mauvaise qualité sont exclus des mesures spatiales.
+
+**Parcours sur caméra fixe (phase 4)** : placement de 4 points ou plus sur une image, superposition des lignes, ajustement, réutilisation de la calibration pour toutes les vidéos d'une même installation.
 
 **Exigences**
 
 | Réf. | Exigence | Prio. | Phase |
 |---|---|---|---|
-| EF-M04-01 | Calibration manuelle par 4 points minimum, avec superposition des lignes théoriques et ajustement interactif | M | 1 |
-| EF-M04-02 | Modèle de terrain FIBA paramétrable (dimensions, ligne à 3 points à 6,75 m, raquette, zone de non-charge) ; les lignes au sol réelles d'un gymnase d'entraînement peuvent différer (multisports) | M | 1 |
-| EF-M04-03 | Calcul et affichage de l'erreur de reprojection | M | 1 |
-| EF-M04-04 | **Profils de caméra** réutilisables par salle et position, avec détection d'un déplacement de caméra (comparaison des lignes détectées) | S | 2 |
-| EF-M04-05 | Correction de la **distorsion optique** pour les objectifs grand angle (paramètres de lentille estimés à partir des lignes droites du terrain) | S | 1 (si nécessaire, selon la caméra réelle) |
-| EF-M04-06 | Calibration **automatique** par détection des points-clés du terrain (modèle dédié), proposée puis validée par l'utilisateur | S | 3 (caméra fixe), 5 (diffusion) |
-| EF-M04-07 | Calibration **par image** pour les vidéos de diffusion (caméra mobile), avec détection des changements de plan et exclusion des plans non exploitables (gros plans, ralentis, publicités) | M | 5 |
-| EF-M04-08 | Gestion de **deux caméras** couvrant chacune un demi-terrain, fusionnées dans le même repère | C | après v1 |
+| EF-M04-01 | **Découpage en plans** (coupures franches et fondus) | M | 1 |
+| EF-M04-02 | **Classement des plans** (large exploitable, rapproché, ralenti, public, graphique, publicité), avec correction manuelle | M | 1 |
+| EF-M04-03 | **Détection des ralentis** et des répétitions d'action, pour ne pas compter deux fois un même événement | M | 1 |
+| EF-M04-04 | Détection des **points-clés du terrain** par image et calcul d'une homographie par image, avec lissage temporel | M | 1 |
+| EF-M04-05 | **Correction manuelle** de la calibration sur des images clés et propagation aux images voisines | M | 1 |
+| EF-M04-06 | Indicateur de qualité de calibration par plan et exclusion automatique des plans douteux des mesures spatiales | M | 1 |
+| EF-M04-07 | **Lecture du bandeau de score** (score, période, chronomètre, éventuellement possession et fautes d'équipe) par OCR, avec zone du bandeau paramétrable par diffuseur | M | 1 (chronomètre et score), 2 (complet) |
+| EF-M04-08 | Modèle de terrain FIBA paramétrable (dimensions, ligne à 3 points à 6,75 m, raquette, zone de non-charge) ; marquages multisports pour les gymnases | M | 1 |
+| EF-M04-09 | Calibration **manuelle par 4 points** pour une caméra fixe, avec profils de caméra réutilisables par salle | M | 4 |
+| EF-M04-10 | Correction de la **distorsion optique** (objectifs grand angle des caméras fixes) | S | 4 |
+| EF-M04-11 | Gestion de **deux caméras** fixes couvrant chacune un demi-terrain | C | après v1 |
+| EF-M04-12 | **Profils de diffuseur** : position du bandeau, habillage, style de réalisation, pour améliorer le classement des plans | S | 2 |
 
-**Règle de gestion** : **RG-07** : le repère du terrain a pour origine le centre du terrain, l'axe x dans la longueur (de −14 à +14 m), l'axe y dans la largeur (de −7,5 à +7,5 m) ; le sens d'attaque de chaque équipe par période est enregistré pour normaliser les analyses (toutes les attaques ramenées vers le même panier).
+**Règles de gestion**
+
+- **RG-07** : le repère du terrain a pour origine le centre du terrain, l'axe x dans la longueur (de −14 à +14 m), l'axe y dans la largeur (de −7,5 à +7,5 m) ; le sens d'attaque de chaque équipe par période est enregistré pour normaliser les analyses.
+- **RG-12** : aucune mesure spatiale (position de tir, distance, espacement) n'est produite à partir d'une image dont la calibration est jugée douteuse ; la donnée est marquée « position indisponible » plutôt qu'estimée silencieusement.
+- **RG-13** : les événements détectés pendant un **ralenti** sont rattachés à l'événement original (même action) et jamais comptés deux fois.
 
 ### 6.5 M05 — Reconnaissance automatique (moteur de vision)
 
-**Objectif** : produire automatiquement, à partir d'une vidéo calibrée, les données de jeu brutes : positions et identités des joueurs, équipes, ballon, possessions, événements. Le moteur est **modulaire** : chaque étape est un module remplaçable avec une interface stable (section 9.5).
+**Objectif** : produire automatiquement, à partir d'une vidéo dont les plans exploitables sont calibrés, les données de jeu brutes : positions et identités des joueurs, équipes, ballon, possessions, événements. Le moteur est **modulaire** : chaque étape est un module remplaçable avec une interface stable (section 9.5).
 
 **Étapes du pipeline**
 
-| Étape | Entrée | Sortie | Approche envisagée (à valider en POC) | Phase |
+| Étape | Entrée | Sortie | Approche envisagée (à valider) | Phase |
 |---|---|---|---|---|
-| 1. Échantillonnage | Vidéo | Images à analyser | Décodage de toutes les images, analyse à une cadence paramétrable (par exemple 10 ou 25 img/s), interpolation pour l'affichage | 1 |
-| 2. Détection des personnes | Image | Boîtes (joueurs, arbitres, autres) | Détecteur sous licence permissive (RF-DETR, D-FINE, RT-DETR ou YOLOX, section 9.8), fine-tuné sur des images de basket | 1 |
-| 3. Filtrage | Boîtes + calibration | Personnes sur le terrain | Position au sol projetée dans le terrain (avec marge) ; exclusion du banc et du public | 1 |
-| 4. Suivi multi-objets | Boîtes successives | Pistes (identifiants stables) | ByteTrack ou BoT-SORT (bibliothèque `supervision`), avec ré-identification par apparence | 1 |
-| 5. Affectation des équipes | Pistes + images | Équipe par piste (A, B, arbitre) | Couleur dominante du maillot ou plongements visuels (SigLIP ou équivalent) + regroupement ; chasubles à l'entraînement | 1 |
-| 6. Projection au sol | Pistes + homographie | Positions en mètres | Point bas-centre de la boîte (ou des pieds via la pose) projeté par l'homographie ; lissage (filtre de Kalman) | 1 |
-| 7. Identification des joueurs | Pistes + effectif | Joueur par piste | Lecture assistée des numéros (OCR fine-tuné sur des crops), fusion avec l'effectif du jour et **attribution humaine une fois par piste** | 1 (manuel), 3 (assisté) |
-| 8. Détection du ballon | Images | Position du ballon (image, puis terrain) | Détecteur fine-tuné + modèle de trajectoire (de type TrackNet) + filtre de Kalman ; estimation de la hauteur pour les tirs | 3 |
-| 9. Possession | Ballon + joueurs | Porteur du ballon, équipe en possession, segments de possession | Proximité ballon / joueur avec hystérésis ; règles de changement de possession | 3 |
-| 10. Tirs | Ballon + porteur + panier | Tir (position, tireur, instant, résultat proposé) | Trajectoire vers le panier ; résultat proposé par détection du ballon dans le cercle, toujours soumis à validation | 3 |
-| 11. Passes et pertes | Séquence de possession | Passes (passeur, receveur, distance), pertes, interceptions | Changement de porteur au sein d'une même équipe (passe) ou entre équipes (perte / interception) | 4 |
-| 12. Rebonds, fautes, autres | Séquence + contexte | Événements proposés | Rebond : premier contrôle après un tir manqué ; fautes et violations : **codage manuel** (non détectables de façon fiable) | 3 (rebonds assistés) |
-| 13. Schémas | Positions + événements | Schémas proposés (pick and roll, isolation, transition…) | Règles sur trajectoires (distances, vitesses, positions relatives), puis apprentissage sur les codages validés | 4 |
-| 14. Indicateurs physiques | Positions lissées | Distances, vitesses, accélérations, temps à haute intensité | Calcul sur trajectoires lissées ; seuils paramétrables | 1 |
+| 1. Compréhension de la vidéo | Vidéo | Plans classés, calibration par image, bandeau de score lu | Module M04 (détection des changements de plan, classification, points-clés du terrain, OCR du bandeau) | 1 |
+| 2. Échantillonnage | Plans exploitables | Images à analyser | Toutes les images des plans larges pour le suivi (25 img/s), ou une cadence réduite pour un aperçu | 1 |
+| 3. Détection des personnes | Image | Boîtes (joueurs, arbitres, autres) | Détecteur sous licence permissive (RF-DETR, D-FINE ou RT-DETR, section 9.8), fine-tuné sur des images de basket diffusé | 1 |
+| 4. Filtrage | Boîtes + calibration | Personnes sur le terrain | Position au sol projetée dans le terrain (avec marge) ; exclusion du banc, du public, des personnels | 1 |
+| 5. Suivi multi-objets | Boîtes successives | Pistes (identifiants stables **au sein d'un plan**) | ByteTrack ou BoT-SORT (bibliothèque `supervision`) avec compensation du mouvement de caméra ; ré-identification par apparence **entre plans** | 1 |
+| 6. Affectation des équipes | Pistes + images | Équipe par piste (A, B, arbitre) | Plongements visuels (SigLIP ou équivalent) + regroupement, initialisé par les couleurs de maillot du match | 1 |
+| 7. Projection au sol | Pistes + homographie par image | Positions en mètres | Point bas-centre de la boîte (ou des pieds via la pose) projeté ; lissage (filtre de Kalman) | 1 |
+| 8. Identification des joueurs | Pistes + effectif du jour | Joueur par piste | Lecture assistée des numéros (OCR fine-tuné sur des crops ; les gros plans de diffusion aident), fusion avec l'effectif et **attribution humaine une fois par piste** | 1 (assisté), 2 (amélioré) |
+| 9. Détection du ballon | Images | Position du ballon (image, puis terrain) | Détecteur fine-tuné + modèle de trajectoire (de type TrackNet) + filtre de Kalman | 1 (assisté), 2 |
+| 10. Possession et porteur | Ballon + joueurs | Porteur, équipe en possession, bornes de possession | Proximité ballon / joueur avec hystérésis ; confirmation par le score et le chronomètre du bandeau | 1 |
+| 11. Tirs | Ballon + porteur + panier + bandeau | Tir (position, tireur, instant, résultat proposé) | Trajectoire vers le panier ; résultat proposé par le ballon dans le cercle **et** par la variation du score lue sur le bandeau ; validation humaine | 1 |
+| 12. Passes et pertes | Séquence de possession | Passes, pertes, interceptions | Changements de porteur au sein d'une même équipe (passe) ou entre équipes | 1 (une possession), 3 (match) |
+| 13. Rebonds, fautes, autres | Séquence + contexte | Événements proposés | Rebond : premier contrôle après un tir manqué ; fautes et violations : **codage manuel** | 2 |
+| 14. Schémas | Positions + événements | Schémas proposés (pick and roll, isolation, transition…) | Règles sur trajectoires, puis apprentissage sur les codages validés ; **limité par les joueurs hors champ** en diffusion | 3 |
+| 15. Indicateurs physiques | Positions lissées | Distances, vitesses | **Caméra fixe uniquement** (sur la diffusion, les joueurs ne sont pas visibles en continu) | 4 |
 
 **Exigences**
 
 | Réf. | Exigence | Prio. | Phase |
 |---|---|---|---|
-| EF-M05-01 | Lancer l'analyse sur une vidéo ou un segment, en arrière-plan, avec progression, durée estimée restante et possibilité d'annuler ou de mettre en pause | M | 1 |
-| EF-M05-02 | Choisir le **profil d'analyse** (rapide pour un aperçu, complet pour l'exploitation) et les étapes à exécuter | S | 1 |
-| EF-M05-03 | **Reprise** après interruption (fermeture de l'application, mise en veille) à partir du dernier lot traité | M | 1 |
-| EF-M05-04 | Chaque résultat porte la **version du pipeline et des modèles** ayant servi à le produire, et un **score de confiance** | M | 1 |
+| EF-M05-01 | Lancer l'analyse sur une vidéo, un segment ou **une possession**, en arrière-plan, avec progression, durée estimée et possibilité d'annuler ou de mettre en pause | M | 1 |
+| EF-M05-02 | Choisir le **profil d'analyse** (aperçu rapide, complet) et les étapes à exécuter | S | 1 |
+| EF-M05-03 | **Reprise** après interruption à partir du dernier lot traité | M | 1 |
+| EF-M05-04 | Chaque résultat porte la **version du pipeline et des modèles** et un **score de confiance** | M | 1 |
 | EF-M05-05 | Produire une **vidéo annotée** (calques incrustés) exportable | S | 1 |
-| EF-M05-06 | Signaler les zones de faible confiance (occlusions, pertes de piste) pour orienter la validation | M | 1 |
-| EF-M05-07 | Relancer une étape avec une nouvelle version de modèle **sans perdre les corrections humaines** (section 7.4) | M | 3 |
-| EF-M05-08 | Détecter le matériel (GPU, mémoire) au démarrage, choisir le fournisseur d'exécution ONNX adapté et **estimer la durée** de traitement d'un match | M | 1 |
+| EF-M05-06 | Signaler les zones de faible confiance (occlusions, pertes de piste, joueurs hors champ) pour orienter la validation | M | 1 |
+| EF-M05-07 | Relancer une étape avec une nouvelle version de modèle **sans perdre les corrections humaines** (section 7.4) | M | 2 |
+| EF-M05-08 | Détecter le matériel au démarrage, choisir le fournisseur d'exécution ONNX adapté et **estimer la durée** de traitement | M | 1 |
 | EF-M05-09 | Mettre plusieurs analyses en **file d'attente** (traitement de nuit) | S | 2 |
-| EF-M05-10 | Analyse des vidéos de diffusion : détection des changements de plan, calibration par image, analyse limitée aux plans larges exploitables | M | 5 |
+| EF-M05-10 | Distinguer dans toutes les données les joueurs **visibles**, **interpolés** (absence courte) et **hors champ** | M | 1 |
 
 ### 6.6 M06 — Validation assistée (humain dans la boucle)
 
@@ -489,9 +563,9 @@ Conformément au cadrage (12.11 et 16.11), la version utile minimale doit se con
 | EF-M06-01 | Attribuer un joueur (de l'effectif du jour) à une piste ; propager à toute la piste | M | 1 |
 | EF-M06-02 | Fusionner deux pistes, couper une piste à une image donnée, supprimer une fausse détection | M | 1 |
 | EF-M06-03 | Corriger l'équipe d'une piste | M | 1 |
-| EF-M06-04 | File de validation des **tirs** : tireur, position (glisser sur le terrain 2D), résultat (réussi / manqué / contré), valeur (2 ou 3 points), type de tir | M | 3 |
-| EF-M06-05 | File de validation des **possessions** : début, fin, équipe, issue | M | 3 |
-| EF-M06-06 | File de validation des **passes** et des **pertes de balle** | M | 4 |
+| EF-M06-04 | File de validation des **tirs** : tireur, position (glisser sur le terrain 2D), résultat (réussi / manqué / contré), valeur (2 ou 3 points), type de tir | M | 1 (une possession), 2 (match) |
+| EF-M06-05 | File de validation des **possessions** : début, fin, équipe, issue | M | 1 (une possession), 2 (match) |
+| EF-M06-06 | File de validation des **passes** et des **pertes de balle** | M | 1 (une possession), 3 (match) |
 | EF-M06-07 | Ajouter un événement oublié par la machine depuis la file (bascule vers le codage manuel M07) | M | 3 |
 | EF-M06-08 | Statut de validation par match et par type d'événement (non validé, partiellement validé, validé) ; les tableaux de bord indiquent le niveau de validation des données affichées | M | 3 |
 | EF-M06-09 | **Contrôle de cohérence** avec la feuille de match officielle (points, tirs tentés et réussis par joueur), avec liste des écarts à résoudre | S | 3 |
@@ -566,7 +640,7 @@ Conformément au cadrage (12.11 et 16.11), la version utile minimale doit se con
 |---|---|---|---|
 | EF-M09-01 | Terrain 2D (28 × 15 m) avec joueurs (couleur d'équipe, numéro), arbitres facultatifs, ballon lorsqu'il est disponible | M | 1 |
 | EF-M09-02 | **Synchronisation** avec la vidéo : la vue 2D suit la lecture ; cliquer dans la frise ou sur un événement positionne les deux | M | 1 |
-| EF-M09-03 | **Rejeu autonome** d'une possession : lecture, pause, vitesses 0,25x à 2x, curseur, pas à pas, boucle | M | 4 |
+| EF-M09-03 | **Rejeu autonome** d'une possession : lecture, pause, vitesses 0,25x à 2x, curseur, pas à pas, boucle ; joueurs hors champ signalés (diffusion) | M | 1 |
 | EF-M09-04 | Superposition des passes (flèches), des tirs (réussi / manqué), des traînées, des écrans | M | 4 |
 | EF-M09-05 | Indicateurs instantanés : espacement (enveloppe convexe des 5 attaquants), distance au défenseur le plus proche, alignements | S | 4 |
 | EF-M09-06 | Sélection de possessions par filtres (équipe, issue, système, période, cinq en jeu) et enchaînement de rejeux | M | 4 |
@@ -591,17 +665,17 @@ Conformément au cadrage (12.11 et 16.11), la version utile minimale doit se con
 
 ### 6.11 M11 — Scouting adverse
 
-**Objectif** : préparer un adversaire à partir de vidéos de diffusion ou d'échanges entre clubs, avec une assistance humaine renforcée tant que la calibration par image n'est pas fiable (cadrage 12.5).
+**Objectif** : préparer un adversaire à partir de vidéos de diffusion ou d'échanges entre clubs, avec le même pipeline de diffusion que les matchs de l'OLB (v0.2), sous réserve des droits sur les vidéos.
 
 **Exigences**
 
 | Réf. | Exigence | Prio. | Phase |
 |---|---|---|---|
-| EF-M11-01 | Dossier **adversaire** regroupant ses vidéos, son effectif, ses statistiques publiques et les codages existants | M | 5 |
-| EF-M11-02 | Analyse des vidéos de diffusion (EF-M05-10) avec exclusion des plans inutiles et **codage assisté** des systèmes (M07) | M | 5 |
-| EF-M11-03 | Profil de l'adversaire : zones de tir préférées, rythme, répartition des tirs, joueurs clés, systèmes fréquents et leur efficacité, tendances en fin de match | M | 5 |
-| EF-M11-04 | Fiches individuelles des joueurs adverses (main forte, zones, tendances) | S | 5 |
-| EF-M11-05 | Rapport adverse type (M13), avec clips liés | M | 5 |
+| EF-M11-01 | Dossier **adversaire** regroupant ses vidéos, son effectif, ses statistiques publiques et les codages existants | M | 3 |
+| EF-M11-02 | Analyse des vidéos de diffusion avec le même pipeline que pour l'OLB (M04, M05) et **codage assisté** des systèmes (M07) | M | 3 |
+| EF-M11-03 | Profil de l'adversaire : zones de tir préférées, rythme, répartition des tirs, joueurs clés, systèmes fréquents et leur efficacité, tendances en fin de match | M | 3 |
+| EF-M11-04 | Fiches individuelles des joueurs adverses (main forte, zones, tendances) | S | 3 |
+| EF-M11-05 | Rapport adverse type (M13), avec clips liés | M | 3 |
 | EF-M11-06 | Codage manuel complet possible dès la phase 2 (sans reconnaissance automatique) | S | 2 |
 
 ### 6.12 M12 — Règles de coaching
@@ -664,7 +738,7 @@ Conformément au cadrage (12.11 et 16.11), la version utile minimale doit se con
 | EF-M15-05 | **Politique de conservation** : durée par type de contenu (entraînement, match, adversaire), alertes et purge assistée | M | 5 |
 | EF-M15-06 | Écran **diagnostic** : versions, matériel détecté, fournisseur d'exécution, espace disque, journaux techniques exportables | M | 1 |
 | EF-M15-07 | Paramètres de traitement (cadence d'analyse, profils, nombre de tâches simultanées) | S | 1 |
-| EF-M15-08 | Gestion des **mises à jour** (vérification, téléchargement, installation, notes de version) | M | 5 |
+| EF-M15-08 | Gestion des **mises à jour** (vérification, téléchargement, installation, notes de version) | M | 1 |
 | EF-M15-09 | Droits des personnes (RGPD) : retrouver toutes les données d'un joueur, les exporter, les anonymiser ou les supprimer | M | 5 |
 
 ### 6.16 M16 — Gestion des modèles et amélioration continue
@@ -791,18 +865,22 @@ L'ontologie détaillée figure en **annexe A**. Ses principes :
 | ENF-12 | Toutes les fonctions, sauf l'import de données publiques, la vérification des mises à jour et le téléchargement initial des modèles, fonctionnent **sans connexion Internet** (H-04) |
 | ENF-13 | Aucune donnée (vidéo, statistique, télémétrie) n'est envoyée à l'extérieur sans action explicite de l'utilisateur ; aucune télémétrie par défaut |
 
-### 8.4 Installation, compatibilité et mises à jour
+### 8.4 Installation, compatibilité, déploiement et mises à jour
+
+Le produit doit être **installable sur plusieurs postes** dès la phase 1 (D-02) : la signature et la mise à jour automatique ne sont plus repoussées en fin de projet.
 
 | Réf. | Exigence | Phase |
 |---|---|---|
 | ENF-14 | Systèmes supportés : macOS 13 ou ultérieur (Apple Silicon ; Intel à confirmer, Q-11), Windows 10 22H2 et Windows 11 x64 | 1 |
 | ENF-15 | Installation sans prérequis (ni Python, ni FFmpeg, ni pilote spécifique hors pilote GPU) ; WebView2 installé si absent sous Windows | 0 (validé) |
-| ENF-16 | Installateurs **signés** (Windows : certificat de signature de code ; macOS : Developer ID + notarisation) | 5 (en version de démonstration, non signés avec procédure de contournement documentée) |
-| ENF-17 | **Mise à jour intégrée** (module de mise à jour Tauri, paquets signés), sans perte de données | 5 |
-| ENF-18 | **Migrations de schéma** automatiques et réversibles de la base locale, avec sauvegarde préalable | 2 |
-| ENF-19 | Taille de l'installateur hors modèles ≤ 300 Mo ; modèles téléchargeables séparément | 3 |
-| ENF-20 | Configuration matérielle minimale : 16 Go de mémoire, 50 Go libres hors vidéos ; recommandée : GPU NVIDIA (8 Go) sous Windows ou Mac Apple Silicon (M1 Pro ou ultérieur) | 1 (à confirmer par mesure) |
-| ENF-21 | Désinstallation propre, avec choix de conserver la bibliothèque | 5 |
+| ENF-16 | Installateurs **signés** : macOS avec un certificat Developer ID et **notarisation Apple** (programme développeur Apple, payant) ; Windows avec une **signature de code** (certificat OV ou EV, ou service de signature dans le cloud de Microsoft ; coût et éligibilité à vérifier) | **1** |
+| ENF-17 | **Mise à jour automatique** intégrée (module de mise à jour Tauri, paquets signés, serveur de publication), sans perte de données, avec canaux stable et pilote (EF-COM-06) | **1** (mécanisme), 2 (canaux) |
+| ENF-18 | **Migrations de schéma** automatiques de la base locale, avec sauvegarde préalable | 1 |
+| ENF-19 | Taille de l'installateur hors modèles ≤ 300 Mo ; modèles téléchargeables séparément et vérifiés | 1 |
+| ENF-20 | Configuration minimale : 16 Go de mémoire, 50 Go libres hors vidéos, sans GPU dédié (traitement lent mais fonctionnel) ; recommandée : GPU NVIDIA (8 Go) sous Windows ou Mac Apple Silicon (M1 Pro ou ultérieur) | 1 (à confirmer par mesure) |
+| ENF-21 | Désinstallation propre, avec choix de conserver la bibliothèque | 1 |
+| ENF-47 | **Déploiement multi-postes** : installation silencieuse (paramètres en ligne de commande, MSI sous Windows), configuration initiale importable (club, équipe, emplacement de la bibliothèque) pour dupliquer un poste en quelques minutes | 1 (installation silencieuse, validée au spike), 2 (configuration importable) |
+| ENF-48 | Support des **antivirus** : signature, déclaration auprès des éditeurs si faux positif sur le moteur empaqueté | 1 |
 
 ### 8.5 Sécurité
 
@@ -829,6 +907,16 @@ Les images des joueurs et les analyses de performance sont des **données person
 | ENF-33 | **Exercice des droits** (accès, rectification, effacement, opposition) facilité par EF-M15-09 |
 | ENF-34 | Hébergement **local** par défaut ; toute synchronisation externe en **Union européenne** et contractualisée |
 | ENF-35 | Analyse d'impact (AIPD) à envisager si le traitement est systématique et concerne des mineurs |
+
+**Spécificités liées à la commercialisation** (D-16) :
+
+| Réf. | Exigence |
+|---|---|
+| ENF-49 | Clarifier les **rôles RGPD** : le club client est en principe **responsable de traitement** des vidéos et analyses de ses joueurs ; Clément, éditeur d'un logiciel installé localement **sans accès aux données**, n'est en principe pas sous-traitant. S'il accède aux données (support, synchronisation hébergée, entraînement des modèles sur les vidéos du club), un **contrat de sous-traitance** (article 28 du RGPD) devient nécessaire |
+| ENF-50 | **Amélioration des modèles** à partir des vidéos d'un club : uniquement avec un **accord écrit** du club, sur des données minimisées (crops, annotations), jamais par collecte automatique |
+| ENF-51 | **Droit à l'image des joueurs professionnels** : l'usage interne par le club relève de la préparation sportive ; tout usage **promotionnel** du produit (démonstrations publiques, site, salons) utilisant des images de joueurs ou de matchs nécessite des **autorisations spécifiques** (joueurs, club, détenteur des droits de diffusion). Les dispositions de la convention collective du basket professionnel et des contrats des joueurs sont à vérifier |
+| ENF-52 | **Démonstrations commerciales** réalisées sur des vidéos dont les droits sont acquis (vidéos du club client avec son accord, vidéos libres de droits, ou vidéos tournées spécifiquement) |
+| ENF-53 | Fourniture au client d'une **documentation de conformité** : description des traitements, mesures de sécurité, durées de conservation paramétrables, procédure d'exercice des droits, pour faciliter sa propre documentation RGPD |
 
 ### 8.7 Ergonomie et accessibilité
 
@@ -960,30 +1048,44 @@ class Module(Protocol):
 - **DuckDB** interroge Parquet et peut lire SQLite directement (extension SQLite) : les tableaux de bord exécutent des requêtes SQL paramétrées côté moteur, à partir d'un **catalogue de requêtes** (une requête nommée par indicateur), jamais de SQL construit par l'interface.
 - Les définitions des indicateurs (annexe B) sont **centralisées** dans le moteur et testées unitairement sur des cas connus (feuille de match réelle).
 
-### 9.8 Licences des composants
+### 9.8 Licences des composants (décision proposée D-14)
 
-C'est un point structurant : l'application sera **distribuée sous forme de binaire** à des tiers (le club) et son code n'a pas vocation à être publié (avantage concurrentiel). Les licences « copyleft fort » (AGPL, GPL) imposent dans ce cas la publication des sources du tout ou d'une partie.
+Le produit est **propriétaire et destiné à la vente** (D-16). Il est distribué sous forme de binaire à des tiers et son code n'est pas publié. Les licences « copyleft fort » (AGPL, GPL) imposent dans ce cas la publication des sources du produit. La question n'est donc plus un risque ouvert mais une **décision à prendre maintenant**, avant le choix du détecteur de la phase 1.
 
-| Composant | Licence (à revérifier au moment du choix) | Conséquence | Recommandation |
-|---|---|---|---|
-| NitoMatch | AGPL-3.0 | Toute réutilisation de code imposerait l'ouverture | Référence d'architecture uniquement (D-09) |
-| YOLO d'Ultralytics (code et poids, YOLOv8, YOLO11 et suivants) | AGPL-3.0, ou licence commerciale « Enterprise » payante | Embarquer le modèle ou la bibliothèque dans un binaire distribué impose l'AGPL au produit, sauf licence commerciale | **Ne pas embarquer** ; utilisable pour l'expérimentation interne. Préférer des détecteurs sous licence permissive |
-| RF-DETR (Roboflow) | Apache-2.0 (à vérifier selon la taille du modèle) | Permissive | Candidat principal pour la détection |
-| D-FINE, RT-DETR / RT-DETRv2, YOLOX | Apache-2.0 | Permissive | Candidats alternatifs |
-| ByteTrack, BoT-SORT, bibliothèque `supervision` | MIT | Permissive | Retenus pour le suivi |
-| SAM 2 (Meta) | Apache-2.0 | Permissive, mais modèle lourd et export ONNX délicat | Outil d'annotation et de correction plutôt qu'inférence systématique |
-| SigLIP, modèles de plongements | Apache-2.0 | Permissive | Affectation des équipes |
-| TrackNetV3 | MIT | Permissive | Piste pour le ballon |
-| OCR de numéros (PARSeq, autres) | Variable | À vérifier modèle par modèle | Fine-tuning sur données propres |
-| **FFmpeg** | LGPL-2.1 par défaut ; **GPL** si compilé avec x264, x265 ou d'autres composants GPL | En LGPL, utilisable comme exécutable ou bibliothèque dynamique séparée, avec mention et possibilité de remplacement | Embarquer un **build LGPL** en exécutable séparé ; encodage H.264 par encodeurs matériels ou OpenH264 |
-| PyAV (si utilisé) | BSD pour PyAV ; les roues embarquent FFmpeg (licence de ce build à vérifier) | Dépend du build | Vérifier avant adoption ; sinon passer par l'exécutable FFmpeg |
-| OpenCV | Apache-2.0 (version 4.5 et ultérieures) | Permissive | Retenu |
-| ONNX Runtime | MIT | Permissive | Retenu |
-| PyInstaller | GPL-2.0 avec exception pour les programmes empaquetés | L'exception autorise la distribution d'applications empaquetées sous une autre licence | Acceptable ; à confirmer par lecture de l'exception |
-| Tauri, React, ECharts, D3, PixiJS | MIT ou Apache-2.0 | Permissive | Retenus |
-| DuckDB, SQLite, Polars | MIT ou domaine public | Permissive | Retenus |
+**Options pour la détection et le suivi**
 
-**Règle proposée (RG-11)** : aucun composant AGPL ou GPL (hors exceptions explicites comme PyInstaller) n'est embarqué dans l'installateur. Le contrôle de licences de l'intégration continue est étendu aux **poids des modèles** (fichier de manifeste avec licence de chaque modèle) et aux binaires tiers. Si une licence commerciale (Ultralytics par exemple) se révèle nécessaire, la décision est prise explicitement (Q-08).
+| Option | Contenu | Coût en précision (à mesurer sur nos données) | Coût financier et juridique | Avis |
+|---|---|---|---|---|
+| **A — Pile permissive** (recommandée) | Détection : RF-DETR (Apache-2.0), D-FINE ou RT-DETRv2 (Apache-2.0) ; suivi : ByteTrack / BoT-SORT via `supervision` (MIT) ; équipes : SigLIP (Apache-2.0) ; ballon : TrackNetV3 (MIT) ou détecteur fine-tuné | Sur les bancs d'essai publics (COCO), ces détecteurs annoncent une précision **comparable ou supérieure** aux YOLO récents à latence équivalente ; l'écart réel sur le basket diffusé est **inconnu** et sera mesuré en phase 1. Le coût principal est d'**outillage** : moins d'outils clés en main pour l'entraînement et l'export que l'écosystème Ultralytics | Aucun coût de licence ; mentions de licences à fournir | **Recommandée** |
+| B — Ultralytics avec licence commerciale | YOLO11 ou version ultérieure, sous licence « Enterprise » | Référence de l'écosystème ; outillage complet (entraînement, export ONNX et CoreML) | Licence payante sur devis, récurrente ; dépendance à un fournisseur | Possible si la pile A se révèle nettement inférieure sur nos mesures |
+| C — Ultralytics sous AGPL | YOLO en AGPL-3.0 | Identique à B | Oblige à **publier le code source du produit** sous AGPL | **Incompatible** avec un produit propriétaire |
+
+Ultralytics reste **utilisable pour l'expérimentation interne non distribuée** (comparaison de référence en phase 1), à condition qu'aucun code ni aucun poids AGPL ne se retrouve dans l'installateur.
+
+**Licences des autres composants**
+
+| Composant | Licence (à revérifier au moment du choix) | Recommandation |
+|---|---|---|
+| NitoMatch | AGPL-3.0 | Référence d'architecture uniquement (D-09) |
+| RF-DETR, D-FINE, RT-DETRv2, YOLOX | Apache-2.0 (vérifier la licence de chaque taille de modèle et de chaque jeu de poids pré-entraînés) | Candidats pour la détection |
+| ByteTrack, BoT-SORT, `supervision` | MIT | Suivi |
+| Modèles de détection des changements de plan (TransNetV2 ou équivalent) | À vérifier | Compréhension de la vidéo de diffusion |
+| Modèles de points-clés du terrain | Variable (souvent entraînés par l'utilisateur) | Entraîner notre propre modèle sur une base permissive |
+| SAM 2 (Meta) | Apache-2.0 | Outil d'annotation et de correction plutôt qu'inférence systématique |
+| SigLIP | Apache-2.0 | Équipes |
+| TrackNetV3 | MIT | Ballon |
+| OCR (numéros, bandeau de score) : PARSeq, PaddleOCR, autres | Variable (PaddleOCR en Apache-2.0, à vérifier) | Fine-tuning sur données propres |
+| **Jeux de données publics** utilisés pour l'entraînement | Souvent **non commerciaux** (licences CC BY-NC, conditions de recherche) | **Vérifier chaque jeu de données** : un modèle entraîné sur des données « non commerciales » peut être inutilisable dans un produit vendu |
+| **FFmpeg** | LGPL-2.1 par défaut ; **GPL** si compilé avec x264, x265 ou d'autres composants GPL | **Build LGPL** en exécutable séparé ; encodage H.264 par les encodeurs matériels du système (VideoToolbox, Media Foundation, NVENC) ou OpenH264 ; mention et possibilité de remplacement de la bibliothèque |
+| PyAV (si utilisé) | BSD ; les roues embarquent un FFmpeg dont le build est à vérifier | Vérifier avant adoption, sinon exécutable FFmpeg |
+| OpenCV | Apache-2.0 | Retenu |
+| ONNX Runtime | MIT | Retenu |
+| PyInstaller | GPL-2.0 avec exception pour les programmes empaquetés | Acceptable ; lecture de l'exception à confirmer |
+| Tauri, React, ECharts, D3, PixiJS | MIT ou Apache-2.0 | Retenus |
+| DuckDB, SQLite, Polars | MIT ou domaine public | Retenus |
+| Codecs H.264 / H.265 | Brevets gérés par des groupements de licences ; le décodage par le système d'exploitation est en principe couvert | Utiliser les décodeurs du système ; vérifier la question des brevets pour l'encodage dans un produit vendu |
+
+**Règle RG-11** : aucun composant AGPL ou GPL (hors exceptions explicites comme PyInstaller) n'est embarqué dans l'installateur ; aucun modèle entraîné sur des données à usage non commercial n'est distribué. Le contrôle de licences de l'intégration continue est étendu aux **poids des modèles** et aux **jeux de données d'entraînement** (manifeste avec licence et provenance de chaque modèle) et aux binaires tiers.
 
 ### 9.9 Mode serveur local et synchronisation (phase 5, options)
 
@@ -998,7 +1100,7 @@ Recommandation : export / import en version 1 (H-02), décision sur les deux aut
 ### 9.10 Intégration continue et livraison
 
 - Reprise de la matrice du spike (macOS arm64, Windows x64) : tests du moteur, contrôle des licences, construction du sidecar, de l'application et des installateurs, installation silencieuse et test automatique de bout en bout.
-- Ajouts : tests de non-régression des modèles sur le jeu de référence (sur un poste équipé d'un GPU ou en mode processeur réduit), signature et notarisation (phase 5), publication des mises à jour signées.
+- Ajouts : tests de non-régression des modèles sur le jeu de référence (sur un poste équipé d'un GPU ou en mode processeur réduit), signature et notarisation (dès la phase 1), publication des mises à jour signées.
 - Gestion de versions sémantique ; notes de version générées ; registre des décisions d'architecture (ADR) dans `docs/adr/`.
 
 ---
@@ -1133,9 +1235,20 @@ OLB-Bibliotheque/
 
 ## 11. Découpage en lots et jalons
 
-### 11.1 Rattachement à la feuille de route 16.10
+### 11.1 Feuille de route v0.2 et écart avec le cadrage
 
-La feuille de route du cadrage est conservée. Ce document propose de la **découper en lots** livrables de 1 à 3 semaines (hypothèse d'effort à temps partiel, à recalibrer après le premier lot), chacun avec un critère de sortie vérifiable. **La seule modification proposée** est l'ajout du **codage manuel (M07) en phase 2**, et le rattachement explicite des chantiers transverses (sauvegarde, migrations, RGPD) à des lots précis plutôt qu'en fin de projet.
+La feuille de route 16.10 du cadrage supposait la caméra fixe en premier et le scouting de diffusion en dernier. Les réponses de Clément **inversent** cet ordre et fixent un premier cas d'usage précis. La feuille de route est donc réordonnée :
+
+| Phase cadrage 16.10 | Phase v0.2 | Changement |
+|---|---|---|
+| 0 — Spike | 0 — Spike (livré) | Inchangé |
+| 1 — POC vision caméra fixe | **1 — Tranche verticale « possession finie par un tir » sur diffusion** + socle distribuable signé | Source vidéo et périmètre changés ; signature et mise à jour avancées |
+| 2 — Statistiques et bibliothèque | **2 — Match diffusé complet, statistiques, codage manuel, bibliothèque** | Fusionne l'ancienne phase 2 et le cœur de l'ancienne phase 3 |
+| 3 — Ballon, possessions, tirs | (intégré aux phases 1 et 2) | — |
+| 4 — Passes, schémas, rejeu | **3 — Passes, schémas, rejeu, règles, rapports, scouting assisté** | Le scouting arrive avec la même technologie |
+| 5 — Scouting et industrialisation | **4 — Caméra fixe et entraînements** puis **5 — Commercialisation et réseau** | La caméra fixe devient un appui ; l'industrialisation est répartie dès la phase 1 |
+
+Les lots durent de 1 à 3 semaines (hypothèse d'effort à temps partiel, à recalibrer après le premier lot). Chaque lot a un critère de sortie vérifiable. La colonne « Skills » renvoie à la méthode de la section 15.
 
 ### 11.2 Phase 0 — Spike technique (livrée)
 
@@ -1143,81 +1256,90 @@ La feuille de route du cadrage est conservée. Ce document propose de la **déco
 |---|---|---|
 | L0 | Coque Tauri + moteur sidecar + lecteur avec calque synchronisé + intégration continue macOS et Windows | **Livré** ; calque exact à 100 % sur les deux systèmes ; réserves : fluidité sans GPU non mesurée, H.265 non lisible sous Windows sans extension, installateurs non signés |
 
-### 11.3 Phase 1 — POC vision en caméra fixe
+### 11.3 Phase 1 — Tranche verticale « une possession finie par un tir »
 
-**Prérequis bloquant** : disposer d'au moins **une vidéo réelle en caméra fixe** (5 à 10 minutes d'entraînement, idéalement avec chasubles ; puis un extrait de match) et de l'autorisation de l'utiliser (Q-02).
+**Prérequis** : disposer d'au moins **deux matchs diffusés** sous forme de fichiers, obtenus dans le respect des conditions d'utilisation du diffuseur et utilisés uniquement pour le développement (Q-10) ; valider D-14 (licences) avant L1.3.
 
-| Lot | Contenu | Critère de sortie |
-|---|---|---|
-| L1.1 — Socle applicatif | Base SQLite et migrations ; bibliothèque minimale (import, métadonnées, empreinte, copie de travail) ; FFmpeg LGPL embarqué ; gestionnaire de tâches avec progression et reprise ; écran diagnostic avec détection du matériel | Import d'une vidéo réelle sur macOS et Windows, copie de travail produite, tâche interrompue puis reprise |
-| L1.2 — Calibration | Placement des points, homographie, superposition des lignes, erreur de reprojection, distorsion si nécessaire, profils de caméra | Erreur de reprojection ≤ 15 cm sur la vidéo réelle (cible à confirmer) |
-| L1.3 — Détection et suivi | Détecteur sous licence permissive, filtrage sur le terrain, suivi ByteTrack ou BoT-SORT, export Parquet ; calque des pistes dans le lecteur | Pistes affichées en calque, exactes à l'image près |
-| L1.4 — Équipes et identités | Affectation des équipes (chasubles ou maillots), distinction des arbitres ; attribution manuelle des joueurs par piste, fusion et coupure de pistes (M06 minimal) | Équipes correctes pour ≥ 95 % des pistes sur l'échantillon (cible) |
-| L1.5 — Vue 2D, physique, vidéo annotée | Projection au sol, lissage, vue tactique 2D synchronisée, cartes de chaleur, distances et vitesses, export d'une vidéo annotée | Démonstration bout en bout sur la vidéo réelle |
-| L1.6 — Mesure | Annotation manuelle d'un échantillon (positions et identités sur environ 300 images réparties), calcul des métriques (section 12.3), note de résultats et décision de poursuite | **Critère de sortie de phase** : taux de joueurs correctement placés et suivis mesuré ; décision explicite de passer à la phase 2 ou d'ajuster |
+| Lot | Contenu | Critère de sortie | Skills |
+|---|---|---|---|
+| L1.0 — Cadrage juridique et données | Lecture des conditions d'utilisation de la plateforme de diffusion ; constitution du **jeu de référence** (20 à 40 possessions finies par un tir, annotées : bornes, porteurs, passes, tireur, position et résultat du tir) ; manifeste des licences | Jeu de référence figé ; note sur les droits d'usage | `legal:compliance-check`, `legal:legal-risk-assessment` |
+| L1.1 — Socle distribuable | Base SQLite et migrations ; import vidéo, empreinte, copie de travail ; FFmpeg LGPL ; gestionnaire de tâches avec reprise ; écran diagnostic ; **signature macOS et Windows, notarisation, mise à jour automatique** ; installation silencieuse ; équipe propre paramétrable | Installation signée et mise à jour réussies sur deux postes (macOS et Windows) sans avertissement de sécurité | `engineering:architecture`, `engineering:deploy-checklist`, `engineering:testing-strategy` |
+| L1.2 — Compréhension de la vidéo | Découpage en plans, classement des plans, détection des ralentis, OCR du bandeau (score, période, chronomètre), frise des plans dans le lecteur | Proportion de plans correctement classés mesurée sur 2 matchs ; chronomètre lu sur ≥ 95 % des images de plans larges (cible) | `data:explore-data`, `engineering:debug` |
+| L1.3 — Calibration par image | Points-clés du terrain, homographie par image et lissage, correction sur images clés, indicateur de qualité | Erreur de reprojection mesurée sur un échantillon d'images annotées | `engineering:testing-strategy` |
+| L1.4 — Joueurs et équipes | Détection (pile permissive, comparée en interne à une référence Ultralytics), filtrage, suivi avec compensation du mouvement de caméra, équipes, attribution assistée des identités ; calque des pistes | Précision et rappel de détection, IDF1 au sein des plans, exactitude des équipes, mesurés sur le jeu de référence | `engineering:code-review`, `simplify` |
+| L1.5 — Ballon, porteur, passes, tir | Détection du ballon (assistée), porteur, passes, tir (position, tireur, résultat confirmé par le bandeau et l'humain) | Rappel du tireur et erreur de position du tir mesurés | `engineering:debug` |
+| L1.6 — Fiche de possession et rejeu | Fiche de possession, validation en une vue, rejeu 2D animé (joueurs visibles, interpolés, hors champ), clip, export PDF de la fiche | **Critère de sortie de phase** : 20 possessions validées en moins de 2 minutes chacune en moyenne, fiche exacte après validation (5.3) | `frontend-design`, `dataviz`, `design:ux-copy`, `design:accessibility-review`, `pdf` |
+| L1.7 — Mesure et décision | Note de résultats (précision par brique, temps humain par possession, durée de traitement sur le poste de Clément), décision sur la suite | Décision explicite : poursuivre, ajuster ou changer d'approche sur une brique | `data:statistical-analysis`, `engineering:documentation` |
 
-**Jalon J1** : « go / no-go vision caméra fixe », avec la note de mesure.
+**Jalon J1** : « go / no-go tranche verticale », avec la note de mesure.
 
-### 11.4 Phase 2 — Statistiques et bibliothèque
+**Jalon J1b (proposé)** : **présentation au club** d'une démonstration sur un match de l'OLB (sous réserve des droits sur la vidéo utilisée), avec un support de présentation et une proposition de pilote. Préparation : benchmark des solutions du marché (`marketing:competitive-brief`), support (`pptx` ou artefact de présentation), proposition (`sales:create-an-asset`).
 
-| Lot | Contenu | Critère de sortie |
-|---|---|---|
-| L2.1 — Référentiels complets | Saisons, compétitions, équipes, joueurs, appartenances, matchs, feuilles de match, séances, exercices ; import CSV | Saison en cours saisie ou importée |
-| L2.2 — Import public | Connecteur vers une source publique autorisée, rapprochement des joueurs, traçabilité | Statistiques publiques des matchs de la saison importées (si les conditions d'utilisation le permettent) |
-| L2.3 — Codage manuel | Panneaux de codage, panneau FIBA, positions de tir, périodes et remplacements, frise chronologique | Un match complet codé ; totaux identiques à la feuille de match officielle |
-| L2.4 — Tableaux de bord v1 | Pages saison, match, joueur, séance ; filtres globaux et croisés ; lien vers les clips ; qualité des données affichée | Le staff consulte ses premiers indicateurs (critère 16.10) |
-| L2.5 — Clips et playlists | Clips, playlists, présentation, export MP4 | Une playlist par joueur exportée après un match |
-| L2.6 — Sauvegarde et paquets | Sauvegarde et restauration, export et import de paquets de match, journal des actions, profils simples | Restauration réussie sur un autre poste |
-
-**Jalon J2** : première utilisation régulière par un membre du staff.
-
-### 11.5 Phase 3 — Ballon, possessions, tirs
+### 11.4 Phase 2 — Match diffusé complet et statistiques
 
 | Lot | Contenu | Critère de sortie |
 |---|---|---|
-| L3.1 — Jeu de données ballon | Constitution d'un jeu étiqueté (ballon, cercle) à partir des vidéos du club, aidé par les codages de la phase 2 | Jeu de référence figé et versionné |
-| L3.2 — Détection et suivi du ballon | Détecteur fine-tuné, modèle de trajectoire, filtre de Kalman, porteur du ballon | Rappel du ballon mesuré sur le jeu de référence |
-| L3.3 — Possessions et tirs | Segmentation en possessions, détection des tirs, position, résultat proposé | Rappel des tirs ≥ 90 % (cible) |
-| L3.4 — Validation assistée des événements | Files de validation tirs et possessions, contrôle de cohérence avec la feuille de match, report des décisions entre analyses | Temps de validation d'un match mesuré |
-| L3.5 — Cartes de tirs et gestion des modèles | Cartes de tirs, sélection par zone ; catalogue des modèles, export des données d'entraînement | Carte de tirs d'un match validée et reliée aux clips |
+| L2.1 — Référentiels | Saisons, compétitions, équipes, joueurs, appartenances, matchs, feuilles de match, séances ; import CSV | Saison en cours saisie ou importée |
+| L2.2 — Match complet | Segmentation de toutes les possessions d'un match, tirs, rebonds assistés, files de validation, report des décisions entre analyses, contrôle de cohérence avec la feuille de match et le bandeau | Temps de validation d'un match complet mesuré ; totaux identiques à la feuille de match |
+| L2.3 — Codage manuel | Panneaux de codage, panneau FIBA, positions de tir, périodes et remplacements, frise chronologique | Un match complet codé ; totaux identiques à la feuille officielle |
+| L2.4 — Tableaux de bord v1 | Pages saison, match, joueur ; filtres globaux et croisés ; lien vers les clips ; qualité des données affichée | Démonstration au staff (si le pilote est engagé) |
+| L2.5 — Import public | Connecteur vers une source publique autorisée, rapprochement des joueurs | Statistiques publiques des matchs importées (si les conditions d'utilisation le permettent) |
+| L2.6 — Clips, playlists, sauvegarde | Clips, playlists, présentation, export MP4 ; sauvegarde et restauration ; export et import de paquets de match ; configuration de poste importable ; canaux de mise à jour | Une playlist par joueur exportée ; restauration réussie sur un autre poste |
+| L2.7 — Gestion des modèles | Catalogue des modèles, export des données validées pour l'entraînement, évaluation sur le jeu de référence | Un modèle réentraîné sur les données validées, mesuré avant activation |
 
-**Jalon J3** : « précision mesurée sur un échantillon étiqueté » (critère 16.10) et temps de validation par match connu.
+**Jalon J2** : un match diffusé complet analysé et validé de bout en bout ; premiers indicateurs consultés.
 
-### 11.6 Phase 4 — Passes, schémas, rejeu
-
-| Lot | Contenu | Critère de sortie |
-|---|---|---|
-| L4.1 — Passes et pertes | Détection, validation, réseaux de passes | Précision des passes mesurée |
-| L4.2 — Rejeu | Rejeu animé des possessions, superpositions, export vidéo | Démonstration au staff |
-| L4.3 — Schémas et règles | Détection de schémas simples, référentiel des systèmes du coach, règles de coaching YAML, constats expliqués | Règles définies avec le coach et évaluées sur 3 matchs |
-| L4.4 — Rapports | Rapport post-match, rapport individuel, charte OLB | Retour du staff sur l'utilité (critère 16.10) |
-
-**Jalon J4** : rapport post-match produit en routine.
-
-### 11.7 Phase 5 — Scouting et industrialisation
+### 11.5 Phase 3 — Passes, schémas, rejeu, rapports, scouting
 
 | Lot | Contenu | Critère de sortie |
 |---|---|---|
-| L5.1 — Vidéos de diffusion | Détection des changements de plan, calibration par image (points-clés du terrain), analyse limitée aux plans larges | Proportion de plans exploitables et précision mesurées sur 2 matchs adverses |
-| L5.2 — Scouting | Dossier adversaire, codage assisté, profil adverse, rapport adverse | Temps de préparation d'un adversaire mesuré et réduit |
-| L5.3 — Industrialisation | Installateurs signés et notarisés, mises à jour intégrées, rôles complets, conservation, droits RGPD, guide utilisateur | Installation et mise à jour par un membre du staff sans assistance |
-| L5.4 — Options réseau | Selon décision : mode serveur local (tablette) et / ou synchronisation | Selon décision (Q-06, Q-07) |
+| L3.1 — Passes et pertes sur un match | Détection, validation, réseaux de passes | Précision des passes mesurée |
+| L3.2 — Rejeu complet | Rejeu de toutes les possessions, superpositions, export vidéo | Démonstration |
+| L3.3 — Schémas et règles | Schémas simples, référentiel des systèmes du coach, règles de coaching, constats expliqués | Règles définies avec le coach et évaluées sur 3 matchs |
+| L3.4 — Rapports | Post-match, individuel, adverse ; charte du club | Rapport post-match produit en routine |
+| L3.5 — Scouting | Dossier adversaire, profil adverse, codage assisté des systèmes | Temps de préparation d'un adversaire mesuré |
 
-**Jalon J5** : version 1.0, usage régulier par le staff (critère 16.10).
+**Jalon J3** : rapport post-match et rapport adverse produits en routine.
 
-### 11.8 Chantiers transverses (tout au long du projet)
+### 11.6 Phase 4 — Caméra fixe et entraînements
+
+**Prérequis** : une caméra fixe installée ou prêtée (CO'Met Arena ou gymnase), avec l'accord du club et l'information des joueurs.
+
+| Lot | Contenu | Critère de sortie |
+|---|---|---|
+| L4.1 — Calibration fixe | Calibration 4 points, distorsion, profils de caméra | Erreur de reprojection ≤ 15 cm (cible) |
+| L4.2 — Suivi continu | Suivi des 10 joueurs en continu, chasubles, séances et exercices | IDF1 mesuré sur un entraînement |
+| L4.3 — Physique et entraînement | Distances, vitesses, cartes de chaleur, rapport de séance | Rapport de séance jugé utile par le préparateur physique |
+| L4.4 — Fusion diffusion / caméra fixe | Pour un même match à domicile, combiner la caméra fixe (positions complètes) et la diffusion (numéros, gros plans) | Rejeu complet des 10 joueurs sur un match à domicile |
+
+**Jalon J4** : entraînement analysé ; match à domicile avec rejeu complet.
+
+### 11.7 Phase 5 — Commercialisation et réseau
+
+| Lot | Contenu | Critère de sortie |
+|---|---|---|
+| L5.1 — Multi-clubs et licences | Configuration par club, activation par clé de licence, marque du produit, contrat de licence | Installation chez un deuxième club (ou simulation complète) |
+| L5.2 — Conformité | Rôles complets, conservation, droits RGPD, documentation de conformité pour le client | Documentation remise au club pilote |
+| L5.3 — Options réseau | Selon décision : mode serveur local (tablette) et / ou synchronisation | Selon décision (Q-06, Q-07) |
+| L5.4 — Industrialisation | Guide utilisateur, support, processus de publication | Mise à jour livrée sans intervention chez le club pilote |
+
+**Jalon J5** : version 1.0 commercialisable.
+
+### 11.8 Chantiers transverses
 
 | Chantier | Démarrage | Contenu |
 |---|---|---|
-| Cadre avec le club et RGPD | **Avant la phase 1** (pour filmer et utiliser des vidéos réelles) | Information des joueurs, base légale, mineurs, conservation, cadre contractuel |
-| Licences | Phase 1 (choix du détecteur) | Manifeste des licences des modèles et binaires, contrôle dans l'intégration continue |
-| Co-conception avec le staff | Dès la phase 1 | Démonstration à chaque jalon, vocabulaire, règles de coaching |
-| Benchmark des solutions du marché | Avant la phase 2 | Situer l'apport réel face aux outils commerciaux (cadrage 12.11) |
+| **Droits sur les vidéos de diffusion** | **Avant la phase 1** | Conditions d'utilisation du diffuseur, usage de développement, usage par le club, usage commercial, démonstrations |
+| Cadre contractuel et propriété intellectuelle | Avant la présentation au club (J1b) | Contrat de travail de Clément, structure de commercialisation, marque, contrat de licence |
+| Licences | Phase 1 (choix du détecteur) | Manifeste des licences des modèles, jeux de données et binaires ; contrôle dans l'intégration continue |
+| RGPD | Avant la phase 1 pour les vidéos de développement ; avant le pilote pour le club | 8.6 |
+| Benchmark des solutions du marché | Avant J1b | Situer l'apport face aux outils commerciaux d'analyse vidéo du basket |
+| Co-conception avec le staff | Dès le pilote engagé | Démonstration à chaque jalon, vocabulaire, règles de coaching |
 | Mesure | Chaque phase | Jeux de référence, métriques, notes de résultats |
 
 ### 11.9 Calendrier
 
-Aucune durée n'est engagée à ce stade, conformément au cadrage (16.10 : « durées à estimer après le spike et le POC »). Proposition : estimer la phase 1 à l'issue du lot L1.1, puis réestimer à chaque jalon à partir de la vitesse réellement observée.
+Aucune durée n'est engagée à ce stade. Proposition : estimer la phase 1 à l'issue du lot L1.1, puis réestimer à chaque jalon à partir de la vitesse réellement observée. Le passage à la vidéo de diffusion **augmente** l'incertitude sur la phase 1 par rapport à la v0.1.
 
 ---
 
@@ -1235,11 +1357,11 @@ Aucune durée n'est engagée à ce stade, conformément au cadrage (16.10 : « d
 
 ### 12.2 Jeux de référence (vérité terrain)
 
-- **Jeu A — entraînement caméra fixe** : 5 à 10 minutes, positions et identités annotées sur un échantillon d'images (phase 1).
-- **Jeu B — match à domicile caméra fixe** : un match complet codé manuellement (événements FIBA + positions de tir) et un échantillon d'images annoté (ballon, joueurs) (phases 2 et 3).
-- **Jeu C — vidéos de diffusion** : extraits de 2 matchs adverses avec plans annotés (phase 5).
+- **Jeu A — possessions de diffusion** : 20 à 40 possessions finies par un tir, issues d'au moins 2 matchs diffusés ; annotations : plans, calibration sur des images clés, positions et identités sur un échantillon d'images, porteurs, passes, tireur, position et résultat du tir (phase 1).
+- **Jeu B — match diffusé complet** : un match codé manuellement (événements FIBA + positions de tir) et un échantillon d'images annoté (ballon, joueurs) (phase 2).
+- **Jeu C — caméra fixe** : entraînement et match à domicile, positions et identités annotées (phase 4).
 
-Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraînement des modèles (séparation entraînement / évaluation).
+Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraînement des modèles (séparation entraînement / évaluation). Leur constitution est elle-même soumise aux droits sur les vidéos (Q-10).
 
 ### 12.3 Métriques
 
@@ -1262,22 +1384,23 @@ Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraîneme
 
 | Réf. | Risque | P | I | Mesures de réduction |
 |---|---|---|---|---|
-| R-01 | **Pas d'accès à des vidéos réelles en caméra fixe** (pas de caméra installée, pas d'autorisation) | 2 | 3 | Contacter le club avant la phase 1 ; à défaut, filmer un entraînement avec une caméra grand angle en hauteur (trépied haut, tribune) avec accord ; utiliser temporairement des vidéos publiques de basket en plan fixe pour le développement, sans diffusion |
-| R-02 | **Adhésion du staff** insuffisante (outil non utilisé) | 2 | 3 | Sponsor identifié, co-conception dès la phase 1, MVP centré sur un cas d'usage à fort impact, codage manuel utile même sans vision parfaite |
-| R-03 | **Détection du ballon** insuffisante (occlusions, vitesse) | 3 | 2 | Fine-tuning sur données propres, modèle de trajectoire, validation assistée, repli sur le codage manuel pour les tirs |
-| R-04 | **Identification des joueurs** (numéros) peu fiable | 3 | 2 | Attribution humaine une fois par piste, ré-identification, effectif du jour, OCR fine-tuné en phase 3 |
-| R-05 | **Absence de GPU adapté** : traitement trop long | 2 | 2 | Mesure dès L1.1 ; profils d'analyse rapides ; traitement de nuit ; cadence d'analyse réduite ; poste dédié au club |
-| R-06 | **Licences** incompatibles avec une distribution fermée (Ultralytics, FFmpeg GPL) | 2 | 3 | RG-11 ; manifeste des licences ; détecteurs Apache-2.0 ; build FFmpeg LGPL |
-| R-07 | **RGPD et droit à l'image** non cadrés, notamment pour les mineurs | 2 | 3 | Cadre défini avec le club avant de filmer ; minimisation ; conservation ; information |
-| R-08 | **Droits sur les vidéos adverses** (LNB TV, diffusions) | 2 | 2 | Scouting en dernière phase ; usage de fichiers obtenus légalement (échanges entre clubs) ; pas d'enregistrement automatisé des flux |
-| R-09 | **Ampleur du projet** pour une personne à temps partiel ; dispersion | 3 | 3 | Lots courts, jalons de décision, MVP strict, mesure avant investissement, report assumé des fonctions secondaires |
-| R-10 | **Maintenance sur deux systèmes** (vues web différentes, signatures, codecs) | 2 | 2 | Intégration continue en matrice dès le spike ; copie de travail H.264 ; tests bout en bout automatisés |
-| R-11 | **Volumétrie vidéo** (plus de 1 To par saison avec les entraînements) | 3 | 2 | Stockage externe ou NAS, conservation, réencodage d'archivage |
-| R-12 | **Fluidité de lecture** sur Mac réel non mesurée (runners sans GPU) | 1 | 2 | Test sur un Mac réel en début de phase 1 (procédure du spike) |
-| R-13 | Existence d'**outils commerciaux** couvrant déjà le besoin | 2 | 2 | Benchmark avant la phase 2 ; positionnement sur la caméra fixe du club, l'intégration au staff et la confidentialité |
-| R-14 | **Cadre contractuel** et propriété intellectuelle non clarifiés (contrat de travail de Clément, relation avec le club) | 2 | 3 | Clarifier avant de livrer l'outil au club |
-| R-15 | **Faux positifs d'antivirus** sur le sidecar PyInstaller sous Windows | 2 | 1 | Signature de code, mode `--onedir` si nécessaire, déclaration auprès des éditeurs |
-| R-16 | **Export ONNX** difficile pour certains modèles (suivi par segmentation, détecteurs récents) | 2 | 2 | Vérifier l'export dès le choix du modèle ; garder des alternatives |
+| R-08 | **Droits sur les vidéos de diffusion** : les conditions d'utilisation du diffuseur peuvent interdire l'enregistrement, l'analyse ou l'usage commercial ; le flux peut être protégé (DRM). Pour un produit vendu, c'est le **risque n° 1** | 3 | 3 | D-15 (pas de captation dans le produit) ; lecture des conditions d'utilisation avant la phase 1 ; usage de développement strictement privé ; pour le club : vidéos obtenues par ses propres canaux (échanges entre clubs, ligue) ; à terme, accord avec le détenteur des droits ; démonstrations sur vidéos dont les droits sont acquis |
+| R-17 | **Difficulté technique de la diffusion** : caméra mobile, zooms, coupures, ralentis, joueurs hors champ, habillage graphique ; plus de validation humaine qu'en caméra fixe | 3 | 2 | Tranche verticale semi-automatique ; correction de calibration sur images clés ; exploitation du bandeau de score ; mesure du temps humain par possession ; caméra fixe en phase 4 |
+| R-02 | **Adhésion du staff** : le club n'est pas informé ; risque de construire à côté du besoin, ou d'un refus | 2 | 3 | Présentation précoce (J1b) d'une démonstration concrète ; benchmark ; proposition de pilote ; le codage manuel apporte de la valeur même sans vision parfaite |
+| R-14 | **Cadre contractuel** : clause d'exclusivité ou de propriété des créations dans le contrat de travail de Clément ; absence de structure de commercialisation | 2 | 3 | Vérifier le contrat de travail avant la présentation au club ; choisir une structure juridique avant toute vente |
+| R-06 | **Licences** incompatibles avec un produit propriétaire (Ultralytics, FFmpeg GPL, jeux de données non commerciaux) | 2 | 3 | D-14 ; RG-11 ; manifeste des licences et des données d'entraînement |
+| R-03 | **Détection du ballon** insuffisante (petit, rapide, masqué, flou de mouvement en diffusion) | 3 | 2 | Fine-tuning, modèle de trajectoire, confirmation par le bandeau de score pour les tirs réussis, validation assistée |
+| R-04 | **Identification des joueurs** (numéros) peu fiable | 2 | 2 | Attribution humaine une fois par piste ; ré-identification entre plans ; les gros plans de diffusion facilitent la lecture des numéros |
+| R-05 | **Matériel** : postes du club inconnus ; traitement trop long sans GPU | 2 | 2 | Mesure dès L1.1 sur le poste de Clément ; analyse limitée à la possession ou au match ; traitement de nuit ; configuration recommandée communiquée au club |
+| R-09 | **Ampleur du projet** pour une personne à temps partiel, accrue par le passage à la diffusion et par les obligations d'éditeur | 3 | 3 | Tranche verticale, lots courts, jalons de décision, appui sur les skills Claude (section 15), report assumé des fonctions secondaires |
+| R-07 | **RGPD et droit à l'image**, y compris pour l'usage promotionnel du produit | 2 | 3 | 8.6 (ENF-49 à ENF-53) ; démonstrations sur vidéos dont les droits sont acquis |
+| R-13 | **Outils commerciaux** couvrant déjà le besoin (le club en utilise peut-être déjà un) | 2 | 2 | Benchmark avant J1b ; positionnement sur le local, la confidentialité, le lien vidéo-données et le coût |
+| R-10 | **Maintenance sur deux systèmes** (vues web, signatures, codecs) | 2 | 2 | Intégration continue en matrice ; copie de travail H.264 ; tests bout en bout automatisés |
+| R-11 | **Volumétrie vidéo** (≈ 7 Go par match diffusé en 1080p ; plus de 1 To par saison avec les entraînements en phase 4) | 2 | 2 | Stockage externe ou NAS, conservation, réencodage d'archivage |
+| R-15 | **Faux positifs d'antivirus** sur le moteur empaqueté | 2 | 1 | Signature dès la phase 1, mode `--onedir` si nécessaire, déclaration auprès des éditeurs |
+| R-16 | **Export ONNX** difficile pour certains modèles | 2 | 2 | Vérifier l'export dès le choix du modèle ; garder des alternatives |
+| R-18 | **Changement de réalisation du diffuseur** (habillage, position du bandeau, angles) qui dégrade la reconnaissance | 2 | 1 | Profils de diffuseur paramétrables (EF-M04-12) ; tests de non-régression sur plusieurs matchs |
+| R-12 | **Fluidité de lecture** sur Mac réel non mesurée | 1 | 2 | Test sur le poste de Clément en début de phase 1 |
 
 ---
 
@@ -1287,61 +1410,87 @@ Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraîneme
 
 | Réf. | Hypothèse | Impact si elle est fausse |
 |---|---|---|
-| H-01 | Premier utilisateur : un analyste ou un adjoint, sur un poste | Si c'est le coach directement : priorité aux vues de synthèse et aux rapports, ergonomie plus simple |
-| H-02 | Version 1 mono-poste, partage par export / import | Si plusieurs analystes travaillent en parallèle : synchronisation à avancer, modèle de données à prévoir pour la fusion (identifiants globaux) dès la phase 2 |
-| H-03 | Interface en français, textes externalisés | Si l'anglais est requis : coût faible, à planifier en phase 5 |
-| H-04 | Hors ligne obligatoire | Si non requis : peu d'impact (le local d'abord reste un choix de confidentialité) |
-| H-05 | 1080p, H.264, 25 ou 50 img/s, une caméra plein terrain | Si deux caméras : fusion multi-vues à avancer (EF-M04-08) ; si 4K : coût de traitement et de stockage plus élevé |
-| H-06 | Traitement sur PC Windows avec GPU NVIDIA, Mac pour la consultation | Si uniquement des Mac : CoreML à prioriser, durées plus longues, modèles plus légers |
-| H-07 | Pas d'usage au banc en version 1 | Si requis : mode serveur local et interface tactile à avancer, contraintes réseau en salle |
-| H-08 | Des mineurs peuvent apparaître | Si non : dispositif RGPD allégé |
-| H-09 | Environ 17 matchs à domicile par saison | Ajustement de la volumétrie uniquement |
-| H-10 | Chronomètre non lisible sur caméra fixe ; repères manuels | Si une feuille de match électronique ou des actions jeu par jeu sont accessibles : alignement automatique et pré-remplissage des événements |
+| H-01 | Premier utilisateur au club : un adjoint ou un analyste ; Clément joue ce rôle d'ici là | Si c'est le coach : priorité aux vues de synthèse et aux rapports |
+| H-02 | Une bibliothèque locale par poste ; partage par export / import | Si plusieurs analystes travaillent en parallèle : synchronisation à avancer, identifiants globaux dès la phase 2 |
+| H-03 | Français en version 1, anglais probable pour la vente | Coût faible si les textes sont externalisés dès la phase 1 |
+| H-04 | Hors ligne obligatoire | Peu d'impact |
+| H-05 | Diffusion 1080p, 25 ou 50 img/s | Une diffusion en 720p dégrade la lecture des numéros et la détection du ballon |
+| H-06 | Postes du club inconnus ; fonctionnement sans GPU requis | Si le club dispose d'un GPU NVIDIA : traitements plus rapides, profils plus lourds possibles |
+| H-07 | Pas d'usage au banc en version 1 | Mode serveur local et interface tactile à avancer |
+| H-08 | Des mineurs peuvent apparaître | Dispositif RGPD allégé sinon |
+| H-09 | Environ 34 journées de saison régulière | Ajustement de la volumétrie uniquement |
+| H-10 | Bandeau de score lisible par OCR sur la diffusion | Sinon, repères manuels pour le temps de jeu et validation manuelle des tirs réussis |
 
-### 14.2 Points ouverts du cadrage, statut actuel
+### 14.2 Points ouverts du cadrage, statut au 12 décembre 2026
 
-| Point ouvert (cadrage) | Statut | Où il est traité |
+| Point ouvert | Statut | Où il est traité |
 |---|---|---|
-| Accès au staff et au club | Ouvert, bloquant pour la phase 1 | Q-01, R-01, R-02 |
-| Caméra fixe existante | Ouvert, bloquant pour la phase 1 | Q-02 |
-| GPU | Ouvert | Q-03, R-05, ENF-07 |
-| Licences (AGPL NitoMatch, YOLO Ultralytics, FFmpeg) | Partiellement traité : règle proposée RG-11 | 9.8, Q-08 |
-| RGPD | Ouvert : cadre proposé | 8.6, Q-04 |
-| Droits LNB TV | Ouvert, non bloquant avant la phase 5 | R-08, Q-10 |
-| Tablette au banc | Ouvert : hypothèse H-07 | 9.9, Q-07 |
-| Multi-utilisateurs | Ouvert : hypothèse H-02 | 9.9, Q-06 |
-| Interface en français uniquement | Hypothèse H-03 | — |
-| Fonctionnement hors ligne | Hypothèse H-04 | 8.3 |
-| Benchmark des solutions du marché | Non réalisé | 11.8, R-13 |
+| Accès au staff et au club | **Répondu** : staff non informé, présentation à préparer | J1b, R-02 |
+| Caméra fixe existante | **Répondu** : aucune ; diffusion en priorité | D-08, phase 4 |
+| Cadre du projet | **Répondu** : produit propriétaire destiné à la vente ; contrat de travail encore à vérifier | D-16, R-14, Q-04 |
+| Premier cas d'usage | **Répondu** : possession finie par un tir | D-17, 5.3 |
+| Postes | **Partiellement répondu** : poste de Clément pour le développement, déploiement multi-postes | H-06, ENF-47 |
+| Licences (AGPL, YOLO Ultralytics, FFmpeg) | **Décision proposée** D-14 | 9.8 |
+| Droits LNB TV | **Ouvert, devenu bloquant** | R-08, Q-10 |
+| RGPD | Ouvert : cadre d'éditeur proposé | 8.6 |
+| Tablette au banc | Hypothèse H-07 | 9.9, Q-07 |
+| Multi-utilisateurs | Hypothèse H-02 | 9.9, Q-06 |
+| Benchmark des solutions du marché | Non réalisé, prioritaire avant J1b | 11.8, R-13 |
 
 ### 14.3 Questions à Clément
 
-**Questions bloquantes** (elles conditionnent le démarrage de la phase 1 ou une orientation structurante) :
+**Questions désormais bloquantes** :
 
 | Réf. | Question | Pourquoi elle bloque |
 |---|---|---|
-| Q-01 | Le staff de l'OLB est-il informé du projet ? Qui serait le **sponsor** et le **premier utilisateur** ? | Conditionne l'accès aux vidéos, le choix du MVP et la co-conception |
-| Q-02 | Existe-t-il une **captation en caméra fixe** (CO'Met Arena, gymnase d'entraînement) ? Sinon, peux-tu filmer toi-même un entraînement (avec accord), et avec quel matériel ? | Sans vidéo réelle, la phase 1 ne peut pas mesurer son critère de sortie |
-| Q-03 | De quels **postes** disposes-tu ou dispose le staff (Mac Apple Silicon, PC Windows, carte NVIDIA et sa mémoire) et de quelle **capacité de stockage** ? | Conditionne les modèles, les durées de traitement et la gestion des vidéos |
-| Q-04 | Quel est le **cadre** du projet : démonstrateur personnel, outil proposé au club, prestation ? As-tu vérifié la compatibilité avec ton contrat de travail ? | Conditionne les licences acceptables, la signature, le RGPD et la propriété intellectuelle |
-| Q-05 | Quel **premier cas d'usage** privilégier : carte de tirs et possessions d'un match à domicile (proposition de ce document), analyse d'un exercice d'entraînement, ou préparation d'un adversaire ? | Fixe le MVP et l'ordre des lots |
+| Q-14 | Valides-tu la **décision D-14** : pas de YOLO d'Ultralytics ni d'autre composant AGPL / GPL dans le produit, au profit d'une pile sous licence permissive (avec une comparaison interne à Ultralytics pour mesurer l'écart) ? | Conditionne le choix du détecteur du lot L1.4 |
+| Q-10 | **Comment obtiens-tu les vidéos de diffusion** (plateforme, abonnement, outil d'enregistrement, qualité, présence de DRM) ? As-tu lu les conditions d'utilisation de la plateforme sur l'enregistrement et l'usage ? | Conditionne le jeu de référence de la phase 1 et la possibilité même du produit sur la diffusion (R-08) |
 
 **Questions importantes mais non bloquantes** (le document avance sous hypothèse) :
 
 | Réf. | Question | Hypothèse retenue en attendant |
 |---|---|---|
-| Q-06 | Plusieurs personnes doivent-elles travailler **en même temps** sur les mêmes matchs, sur des postes différents ? | H-02 : mono-poste, export / import |
+| Q-04 | As-tu vérifié la compatibilité avec ton **contrat de travail** (exclusivité, propriété des créations), et sous quelle **structure** comptes-tu vendre le produit ? | À trancher avant la présentation au club |
+| Q-08 | Acceptes-tu d'engager dès la phase 1 les **coûts de signature** (programme développeur Apple, signature de code Windows) ? | Oui, prévu au lot L1.1 |
+| Q-06 | « Duplicable sur plusieurs postes » : s'agit-il seulement d'installer le produit sur plusieurs postes, ou de **travailler à plusieurs sur la même bibliothèque** ? | H-02 : installation multi-postes, bibliothèque par poste |
+| Q-15 | Valides-tu la **définition opérationnelle** de la fiche de possession et son critère de succès (5.3) ? | Retenue telle quelle |
+| Q-16 | Valides-tu le jalon **J1b de présentation au club** après la phase 1 ? | Retenu |
 | Q-07 | Un usage **au banc ou sur tablette** pendant les matchs est-il souhaité ? | H-07 : non en version 1 |
-| Q-08 | Quel **budget** récurrent est acceptable (compte développeur Apple, certificat de signature Windows, éventuelle licence commerciale de modèle, disque ou NAS) ? | Aucun coût engagé avant la phase 5 ; composants sous licence permissive |
-| Q-09 | Valides-tu l'ajout du **codage manuel des événements en phase 2** (proposition 1.4) ? | Oui, intégré au découpage |
-| Q-10 | Comment le staff obtient-il aujourd'hui les **vidéos des adversaires** ? | Fichiers obtenus légalement, scouting en phase 5 |
 | Q-11 | Faut-il supporter les **Mac Intel** ? | Non (Apple Silicon uniquement) |
-| Q-12 | Combien de **saisons d'historique** et quelle durée de conservation pour les entraînements ? | 5 saisons de données, vidéos d'entraînement conservées une saison |
-| Q-13 | Le club dispose-t-il de la **feuille de match électronique** ou d'actions jeu par jeu officielles exploitables ? | H-10 : repères manuels |
+| Q-12 | Combien de **saisons d'historique** et quelle durée de conservation ? | 5 saisons de données |
+| Q-13 | Le club dispose-t-il de la **feuille de match électronique** ou d'actions jeu par jeu officielles exploitables ? | À vérifier lors de la présentation |
+| Q-17 | Quel est ton poste de développement (Mac ou PC, GPU) ? | Mesure de performance faite sur ce poste en L1.1 |
 
 ---
 
-## 15. Glossaire
+## 15. Méthode de développement assistée par les skills Claude
+
+Clément souhaite que le développement s'appuie au maximum sur les **skills** disponibles dans Claude (D-18). Une skill est un ensemble d'instructions spécialisées que Claude charge pour une tâche donnée (revue de code, conception d'interface, stratégie de test, etc.). Le tableau ci-dessous associe chaque activité du projet aux skills disponibles à la date de rédaction ; la liste évolue et sera revue à chaque phase.
+
+| Activité | Skills mobilisées | Usage dans le projet |
+|---|---|---|
+| Planification d'un lot | `claude-mem:make-plan`, `product-management:write-spec`, `product-management:sprint-planning` | Découper chaque lot en tâches, préciser les spécifications détaillées d'un écran ou d'une fonction |
+| Décisions d'architecture | `engineering:architecture`, `engineering:system-design` | Registre des décisions (ADR) dans `docs/adr/` : choix du détecteur, format des données, mécanisme de mise à jour |
+| Exécution d'un plan | `claude-mem:do` | Réalisation par étapes d'un plan validé |
+| Interface et ergonomie | `frontend-design`, `anthropic-skills:frontend-design`, `design:ux-copy`, `design:design-critique`, `design:accessibility-review` | Écrans du lecteur, de la validation, des tableaux de bord ; textes de l'interface ; contrôle d'accessibilité |
+| Maquettes à faire valider | `artifact-design` (artefacts) | Maquettes interactives des écrans avant développement, partageables avec le club |
+| Visualisations | `dataviz`, `data:create-viz`, `data:build-dashboard` | Cartes de tirs, réseaux de passes, graphiques des tableaux de bord, palette cohérente en thème clair et sombre |
+| Calculs statistiques | `data:statistical-analysis`, `data:sql-queries`, `data:validate-data` | Catalogue des indicateurs (annexe B) en SQL DuckDB, validation des résultats, analyse des mesures de qualité |
+| Stratégie de test | `engineering:testing-strategy`, `webapp-testing`, `anthropic-skills:webapp-testing` | Plans de test par lot, tests de l'interface pilotée par navigateur |
+| Revue et qualité du code | `code-review`, `simplify`, `engineering:code-review`, `engineering:tech-debt` | Revue systématique de chaque pull request avant fusion |
+| Sécurité | `security-review` | Revue de sécurité du moteur local, du mode serveur, de la mise à jour |
+| Débogage | `engineering:debug` | Défaillances de l'intégration continue, de la synchronisation, des modèles |
+| Livraison | `engineering:deploy-checklist`, `claude-mem:babysit` | Liste de contrôle avant publication ; suivi des pull requests jusqu'à la fusion |
+| Documentation | `engineering:documentation`, `anthropic-skills:docx`, `anthropic-skills:pdf` | Guide utilisateur, guide d'installation, documentation de conformité, rapports PDF |
+| Conformité (sans valeur d'avis juridique) | `legal:compliance-check`, `legal:legal-risk-assessment`, `legal:review-contract` | Analyse des conditions d'utilisation du diffuseur, des licences, du RGPD, relecture du contrat de licence utilisateur |
+| Préparation commerciale | `marketing:competitive-brief`, `product-management:competitive-brief`, `sales:create-an-asset`, `anthropic-skills:pptx` | Benchmark du marché, présentation au club (J1b), proposition de pilote |
+| Suivi du projet | `operations:status-report`, `operations:risk-assessment` | Point d'avancement à chaque jalon, mise à jour du registre des risques |
+
+**Limites à garder en tête** : les skills accélèrent la production et la revue, mais elles ne remplacent ni la **mesure sur des données réelles**, ni la **validation juridique** par un professionnel, ni le **retour du staff**. Les skills juridiques produisent une analyse de travail, pas un avis juridique.
+
+---
+
+## 16. Glossaire
 
 | Terme | Définition |
 |---|---|
@@ -1372,9 +1521,9 @@ Version 0.1, à compléter avec le vocabulaire du staff.
 
 | Type | Attributs obligatoires | Attributs facultatifs | Détection automatique visée |
 |---|---|---|---|
-| `tir` | équipe, tireur, position (x, y), valeur (2 ou 3), résultat (réussi, manqué, contré) | type (lay-up, dunk, tir en suspension, tir après dribble, catch and shoot, tir à mi-distance, tir dans la raquette), main, contesté, défenseur le plus proche, passeur décisif, deuxième chance, contre-attaque | Oui (phase 3), résultat validé par un humain |
+| `tir` | équipe, tireur, position (x, y), valeur (2 ou 3), résultat (réussi, manqué, contré) | type (lay-up, dunk, tir en suspension, tir après dribble, catch and shoot, tir à mi-distance, tir dans la raquette), main, contesté, défenseur le plus proche, passeur décisif, deuxième chance, contre-attaque | Oui (phase 1 pour une possession, 2 pour un match), résultat validé par un humain |
 | `lancer_franc` | équipe, tireur, résultat, numéro de la tentative (1/2, 2/2, 1/3…) | faute associée | Non (codage ; éventuellement par contexte) |
-| `rebond` | équipe, joueur, nature (offensif, défensif) | position, rebond d'équipe | Assistée (phase 3) |
+| `rebond` | équipe, joueur, nature (offensif, défensif) | position, rebond d'équipe | Assistée (phase 2) |
 | `passe` | équipe, passeur, receveur, réussite | type (directe, à terre, lobée), distance, sous pression | Oui (phase 4) |
 | `passe_decisive` | passeur, tir associé | — | Déduite (passe suivie d'un tir réussi dans un délai court) |
 | `perte_balle` | équipe, joueur | type (mauvaise passe, marcher, reprise de dribble, sortie, 3 s, 8 s, 24 s, passage en zone arrière, passage en force) | Partielle (changement de possession sans tir) |
@@ -1391,13 +1540,13 @@ Version 0.1, à compléter avec le vocabulaire du staff.
 
 | Type | Attributs | Détection automatique visée |
 |---|---|---|
-| `possession` | équipe, début, fin, issue (panier, tir manqué, perte, faute subie, fin de période), type (attaque placée, transition, contre-attaque, remise en jeu, rebond offensif), système joué | Oui (phase 3) pour les bornes ; type et système assistés |
-| `ecran` | poseur, bénéficiaire, position, type (porteur, non porteur) | Exploratoire (phase 4) |
-| `pick_and_roll` | porteur, poseur, défenseurs, couverture défensive (passage devant, derrière, changement, prise à deux), issue | Exploratoire (phase 4) |
+| `possession` | équipe, début, fin, issue (panier, tir manqué, perte, faute subie, fin de période), type (attaque placée, transition, contre-attaque, remise en jeu, rebond offensif), système joué | Oui (phase 1) pour les bornes ; type et système assistés |
+| `ecran` | poseur, bénéficiaire, position, type (porteur, non porteur) | Exploratoire (phase 3) |
+| `pick_and_roll` | porteur, poseur, défenseurs, couverture défensive (passage devant, derrière, changement, prise à deux), issue | Exploratoire (phase 3) |
 | `isolation`, `poste_bas`, `hand_off`, `coupe` | joueurs concernés, issue | Exploratoire |
 | `systeme` | nom du système (référentiel du coach), issue | Codage, puis assistance par similarité |
 | `defense` | type (individuelle, zone 2-3, zone 3-2, presse), changement | Exploratoire |
-| `constat` | règle, valeurs mesurées, message | Oui (règles de coaching, phase 4) |
+| `constat` | règle, valeurs mesurées, message | Oui (règles de coaching, phase 3) |
 
 ### A.3 Événements d'entraînement
 
