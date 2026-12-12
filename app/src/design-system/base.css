@@ -1,0 +1,148 @@
+/*
+ * Socle : remise à zéro, typographie de base, styles de texte, focus,
+ * barres de défilement. Dépend de tokens.css.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--ds-font-text);
+  font-size: var(--ds-fs-md);
+  line-height: var(--ds-lh-normal);
+  color: var(--ds-text-primary);
+  background: var(--ds-bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "liga";
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ds-bg-canvas);
+}
+
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd {
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img, svg, video, canvas {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ds-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Barres de défilement fines et discrètes (WebView2 et WebKit) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-border-strong) transparent;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--ds-border-default);
+  border-radius: var(--ds-radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--ds-border-strong); }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------------
+ * Styles de texte
+ * Le site du club oppose un titrage très large en capitales grasses à un
+ * texte sobre. On garde ce contraste, à des tailles d'outil.
+ * --------------------------------------------------------------------- */
+
+/* Titre d'écran ou de section : capitales larges (rôle de Cofo Peshka wdth 134) */
+.ds-display {
+  font-family: var(--ds-font-display);
+  font-stretch: var(--ds-stretch-wide);
+  font-weight: var(--ds-weight-heavy);
+  text-transform: uppercase;
+  letter-spacing: var(--ds-ls-wide);
+  line-height: var(--ds-lh-none);
+}
+.ds-display--xl { font-size: var(--ds-fs-4xl); }
+.ds-display--lg { font-size: var(--ds-fs-3xl); }
+.ds-display--md { font-size: var(--ds-fs-2xl); }
+.ds-display--sm { font-size: var(--ds-fs-xl); }
+
+/* Étiquette de groupe : petites capitales larges, espacées */
+.ds-overline {
+  font-family: var(--ds-font-display);
+  font-stretch: var(--ds-stretch-wide);
+  font-weight: var(--ds-weight-bold);
+  font-size: var(--ds-fs-2xs);
+  letter-spacing: var(--ds-ls-caps);
+  text-transform: uppercase;
+  color: var(--ds-text-tertiary);
+}
+
+.ds-title { font-size: var(--ds-fs-xl); font-weight: var(--ds-weight-semibold); line-height: var(--ds-lh-snug); }
+.ds-subtitle { font-size: var(--ds-fs-lg); font-weight: var(--ds-weight-semibold); line-height: var(--ds-lh-snug); }
+.ds-body { font-size: var(--ds-fs-md); }
+.ds-body-strong { font-size: var(--ds-fs-md); font-weight: var(--ds-weight-semibold); }
+.ds-caption { font-size: var(--ds-fs-xs); line-height: var(--ds-lh-snug); color: var(--ds-text-secondary); }
+.ds-muted { color: var(--ds-text-secondary); }
+.ds-faint { color: var(--ds-text-tertiary); }
+
+/* Chiffres : toujours à chasse fixe pour l'alignement en colonne */
+.ds-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum";
+}
+
+/* Grands chiffres : scores, indicateurs (rôle d'Owners Narrow 900) */
+.ds-figure {
+  font-family: var(--ds-font-display);
+  font-stretch: var(--ds-stretch-condensed);
+  font-weight: var(--ds-weight-heavy);
+  line-height: var(--ds-lh-none);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: var(--ds-ls-tight);
+}
+.ds-figure--xl { font-size: var(--ds-fs-5xl); }
+.ds-figure--lg { font-size: var(--ds-fs-4xl); }
+.ds-figure--md { font-size: var(--ds-fs-3xl); }
+.ds-figure--sm { font-size: var(--ds-fs-2xl); }
+
+.ds-mono {
+  font-family: var(--ds-font-mono);
+  font-size: 0.95em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

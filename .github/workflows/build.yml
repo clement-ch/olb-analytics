@@ -40,6 +40,30 @@ jobs:
           /tmp/runtime/bin/pip-licenses --format=markdown --order=license | tee -a "$GITHUB_STEP_SUMMARY"
           /tmp/runtime/bin/pip-licenses --partial-match --fail-on="GPL;Affero" --ignore-packages pip-licenses prettytable wcwidth
 
+  design-system:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Jetons à jour et contrastes WCAG conformes
+        run: npm run tokens:check
+      - name: Vérification des types
+        run: npm run typecheck
+      - name: Page de démonstration (fichier unique)
+        run: npm run build:demo
+      - uses: actions/upload-artifact@v7
+        with:
+          name: design-system-demo
+          path: app/dist-demo/design-system.html
+
   build:
     needs: engine-tests
     strategy:

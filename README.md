@@ -14,6 +14,7 @@ plus un code-barres du numéro d'image que l'interface lit pour **mesurer** la s
 
 - Note de synthèse et recommandation Tauri / Electron : [`docs/NOTE_SYNTHESE.md`](docs/NOTE_SYNTHESE.md)
 - Procédure de test sur Mac et PC Windows : [`docs/PROCEDURE_TEST.md`](docs/PROCEDURE_TEST.md)
+- Design system (identité visuelle, jetons, composants React) : [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)
 
 ![Interface du spike : calque synchronisé sur la vidéo de test](docs/img/interface-calque.png)
 

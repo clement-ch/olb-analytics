@@ -11,3 +11,4 @@ __pycache__/
 *.spec
 samples/*.webm
 .DS_Store
+app/dist-demo/
