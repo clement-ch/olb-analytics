@@ -4,7 +4,7 @@
 
 | Élément | Valeur |
 |---|---|
-| Version | 0.2 — brouillon soumis à revue |
+| Version | 0.3 — brouillon soumis à revue |
 | Date | 12 décembre 2026 |
 | Auteur | Claude, pour Clément (porteur et propriétaire du produit) |
 | Statut | À relire et valider par Clément ; les hypothèses marquées **H-xx** et les questions **Q-xx** attendent une confirmation |
@@ -16,6 +16,7 @@
 |---|---|---|
 | 0.1 | 12/12/2026 | Première version, rédigée sous hypothèses (caméra fixe prioritaire, démonstrateur personnel) |
 | 0.2 | 12/12/2026 | Intégration des réponses de Clément : **produit commercial** dont il est propriétaire, client pilote OLB ; **vidéo de diffusion en priorité**, caméra fixe en appui ; **premier cas d'usage = une possession finie par un tir** ; **plusieurs postes** dès le départ ; développement appuyé sur les **skills Claude**. Conséquences : section 2.5 (synthèse des changements), feuille de route réordonnée (section 11), licences traitées comme décision (9.8), droits de diffusion et RGPD commercial (8.6, 13), distribution signée dès la phase 1 (8.4), méthode de développement (section 15) |
+| 0.3 | 12/12/2026 | Source vidéo précisée (capture d'écran de LNB TV pour le développement et les tests, puis droits de récupération ou caméra fixe du club) : section 5.5 ; analyse des **adversaires** au même rang que celle de l'équipe propre (D-19, M11 refondu, gestion multi-équipes) ; **comparaison fonctionnelle avec Sqvad** (section 5.6 et annexe D) ; clause de responsabilité sur l'origine des vidéos dans la licence d'utilisation (EF-COM-03) |
 
 ---
 
@@ -41,6 +42,7 @@
 - [Annexe A — Ontologie des événements de jeu](#annexe-a--ontologie-des-événements-de-jeu)
 - [Annexe B — Catalogue des indicateurs statistiques](#annexe-b--catalogue-des-indicateurs-statistiques)
 - [Annexe C — Traçabilité avec le document de cadrage](#annexe-c--traçabilité-avec-le-document-de-cadrage)
+- [Annexe D — Comparaison fonctionnelle avec Sqvad](#annexe-d--comparaison-fonctionnelle-avec-sqvad)
 
 ---
 
@@ -106,12 +108,12 @@ Le point clé, déjà identifié dans le cadrage (section 10), reste valable : *
 |---|---|---|
 | **0 — Spike** (livré) | Socle Tauri + moteur Python + lecteur avec calque synchronisé | Rien encore : preuve technique (installation sans Python, calque exact image par image sur macOS et Windows) |
 | **1 — Tranche verticale « une possession finie par un tir »** | Sur une vidéo de diffusion : découpage en plans, calibration du terrain par image (assistée), joueurs et équipes, ballon et tir (assistés), fiche de possession, rejeu 2D ; installateurs **signés** et mise à jour automatique | Sélectionner une possession d'un match diffusé, obtenir **le tireur, la position et le résultat du tir, les passes et le rejeu 2D de la possession**, reliés au clip, après une courte validation |
-| **2 — Match complet et statistiques** | Toutes les possessions d'un match diffusé, files de validation, codage manuel, bibliothèque, référentiels, tableaux de bord, clips et playlists | Obtenir **la carte de tirs et les possessions d'un match entier**, consulter les indicateurs, cliquer sur un chiffre pour voir les actions |
+| **2 — Match complet, statistiques et adversaires** | Toutes les possessions d'un match diffusé, files de validation, codage manuel, bibliothèque, référentiels multi-équipes, tableaux de bord, profils d'adversaires, clips et playlists | Obtenir **la carte de tirs et les possessions d'un match entier**, de l'OLB **ou d'un adversaire**, consulter les indicateurs et le profil d'une équipe adverse, cliquer sur un chiffre pour voir les actions |
 | **3 — Passes, schémas, rejeu, rapports** | Passes et réseaux de passes, schémas simples, règles de coaching, rapports post-match et adverses | **Rejouer toutes les possessions**, recevoir des constats fondés sur les règles du coach, produire un rapport post-match ou adverse |
 | **4 — Caméra fixe et entraînements** | Calibration unique, suivi des 10 joueurs en continu, chasubles, indicateurs physiques | Analyser les **entraînements** et obtenir des données complètes (tous les joueurs visibles en permanence) sur les matchs à domicile |
 | **5 — Commercialisation et réseau** | Configuration multi-clubs, licences d'utilisation, mode serveur local (tablette), synchronisation entre postes | Déployer le produit **dans d'autres clubs** ; travailler à plusieurs sur une même bibliothèque |
 
-Conséquence favorable du choix de la diffusion : **le scouting adverse utilise la même technologie que l'analyse des matchs de l'OLB**. Il n'est donc plus un chantier séparé de fin de projet : il est disponible dès la phase 2, sous réserve des droits sur les vidéos.
+Conséquence favorable du choix de la diffusion : **le scouting adverse utilise la même technologie que l'analyse des matchs de l'OLB**. Conformément à D-19, il n'est pas un chantier de fin de projet : profils d'adversaires dès la phase 2, rapports de préparation en phase 3, sous réserve des droits sur les vidéos.
 
 ### 1.4 Propositions structurantes de ce document
 
@@ -121,7 +123,9 @@ Ces propositions ne sont pas toutes validées ; elles sont signalées pour être
 2. **Codage manuel des événements dès la phase 2** (module M07) : filet de sécurité si la reconnaissance automatique reste imparfaite sur la diffusion, et source de données d'entraînement.
 3. **Séparation stricte des résultats de la machine et des corrections humaines** (section 7.4) : relancer une analyse avec un meilleur modèle n'efface jamais le travail de validation.
 4. **Aucun composant sous licence AGPL ou GPL dans le produit distribué** (décision proposée D-14, section 9.8) : incompatible avec un produit propriétaire vendu.
-5. **Le produit n'enregistre pas lui-même les flux protégés** (décision proposée D-15, section 5.2) : il importe des fichiers dont l'utilisateur détient les droits d'usage. C'est une condition pour pouvoir le vendre.
+5. **Le produit ne capture lui-même aucun flux** (D-15, section 5.5) : il importe des fichiers fournis par l'utilisateur, qui répond de leur origine. C'est une condition pour pouvoir le vendre.
+6. **Les adversaires sont analysés comme l'équipe propre** (D-19) : modèle multi-équipes symétrique, scouting livré dès la phase 2.
+7. **Le socle fonctionnel de Sqvad est la base attendue**, la différenciation vient de la reconnaissance automatique et des données spatiales (section 5.6, annexe D).
 
 ---
 
@@ -149,13 +153,15 @@ Cette section répond directement à la question « as-tu tous les éléments de
 | D-16 | **Produit propriétaire** de Clément, client pilote OLB, **destiné à la vente** | Réponses 1 et 4 de Clément |
 | D-17 | **Premier cas d'usage** : reconnaissance et analyse d'une **possession de jeu finie par un tir** | Réponse 5 de Clément |
 | D-18 | Développement appuyé au **maximum sur les skills Claude** disponibles (méthode, section 15) | Message de Clément |
+| D-15 | **Le produit ne capture lui-même aucun flux** : il importe des fichiers vidéo fournis par l'utilisateur. La **responsabilité de l'origine et des droits d'usage des fichiers** reste du côté de l'utilisateur (le club), et la licence d'utilisation le stipule (EF-COM-03) | Principe d'architecture réaffirmé après la réponse de Clément du 12/12/2026 (section 5.5) |
+| D-19 | L'application analyse **les adversaires au même titre que l'équipe propre** : toutes les équipes, leurs effectifs et leurs vidéos sont gérés de la même façon ; le scouting est une fonction **centrale** | Message de Clément du 12/12/2026 |
+| D-20 | **Sqvad** (sqvad.fr) est la **référence fonctionnelle** pour le codage, les statistiques et la restitution ; le produit s'en différencie par la reconnaissance automatique (section 5.6, annexe D) | Message de Clément du 12/12/2026 |
 
 **Décisions proposées, en attente de validation par Clément** :
 
 | Réf. | Décision proposée | Raison |
 |---|---|---|
 | D-14 | **Exclure du produit distribué tout composant AGPL ou GPL**, en particulier YOLO d'Ultralytics (code et poids), au profit de détecteurs sous licence Apache-2.0 ou MIT ; FFmpeg en build LGPL | L'AGPL imposerait de publier le code source du produit vendu ; la seule alternative est une licence commerciale Ultralytics payante (section 9.8) |
-| D-15 | **Le produit ne capture pas les flux de diffusion protégés** ; il importe des fichiers vidéo dont l'utilisateur (le club) détient les droits d'usage | Vendre un outil de captation de flux protégés exposerait Clément juridiquement (section 5.2 et R-08) |
 
 ### 2.2 Ce qui est compris (interprétation du besoin, sans ambiguïté majeure)
 
@@ -182,14 +188,14 @@ Cette section répond directement à la question « as-tu tous les éléments de
 
 ### 2.4 Ce qui est inconnu (zones d'ombre franches)
 
-1. **Les droits sur les vidéos de diffusion** : les conditions d'utilisation de LNB TV (ou de la plateforme qui diffuse l'Élite 2) autorisent-elles l'enregistrement et l'analyse, a fortiori dans un produit commercial ? C'est désormais **le point dur n° 1** (R-08, Q-10).
-2. **La façon dont Clément obtient aujourd'hui les vidéos** (abonnement, outil d'enregistrement, qualité, présence de DRM) (Q-10).
+1. **Les droits sur les vidéos de diffusion** (partiellement éclairé en v0.3 : capture d'écran pour le développement, droits ou caméra fixe à terme, section 5.5) : les conditions d'utilisation de LNB TV (ou de la plateforme qui diffuse l'Élite 2) autorisent-elles l'enregistrement et l'analyse, a fortiori dans un produit commercial ? C’est **le point dur n° 1** pour la phase commerciale (R-08, Q-10b).
+2. **Le contenu exact des conditions d'utilisation de LNB TV**, non lisibles depuis l'environnement de rédaction (5.5).
 3. **Le cadre contractuel** : compatibilité avec le contrat de travail de Clément (clause d'exclusivité, propriété des créations), structure juridique de commercialisation (Q-04).
 4. **Le moment et la manière de présenter le produit au club**, et l'existence d'outils déjà utilisés par le staff (benchmark, R-13).
 5. **Le budget** pour les coûts récurrents désormais nécessaires dès la phase 1 : signature des installateurs macOS et Windows, éventuelle licence de modèle, stockage (Q-08).
 6. La **philosophie de jeu du coach** (vocabulaire des systèmes, règles tactiques), à recueillir une fois le club approché.
 
-### 2.5 Ce que les réponses du 12 décembre 2026 ont changé
+### 2.5 Ce que les réponses du 12 décembre 2026 ont changé (versions 0.2 et 0.3)
 
 | Réponse de Clément | Avant (v0.1) | Après (v0.2) | Coût ou conséquence à assumer |
 |---|---|---|---|
@@ -199,6 +205,9 @@ Cette section répond directement à la question « as-tu tous les éléments de
 | Poste de Clément pour le développement, duplicable sur plusieurs postes | Mono-poste, signature en phase 5 | **Installateurs signés, mise à jour automatique et configuration de déploiement dès la phase 1** (ENF-16, ENF-17) | Coûts récurrents de signature (compte développeur Apple, signature Windows) engagés dès la phase 1 |
 | Premier cas d'usage : une possession finie par un tir | MVP proposé : carte de tirs d'un match en caméra fixe | **Tranche verticale** sur une possession, de la vidéo au rejeu 2D (phase 1) | La phase 1 touche toutes les couches (ballon, tir, passes) en mode assisté, au lieu de la seule détection des joueurs |
 | Utiliser un maximum de skills Claude | — | **Section 15** : méthode de développement, skill par activité et par lot | — |
+| Capture d'écran de LNB TV pour le développement, puis droits de récupération ou caméra fixe | Question ouverte Q-10 | Section 5.5 : deux régimes distincts (développement, commercial) ; D-15 réaffirmé : le produit importe des fichiers, l'utilisateur répond de leur origine | Les conditions d'utilisation de LNB TV n'ont pas pu être lues depuis cet environnement ; le régime de la copie privée ne couvre ni le contournement d'une protection, ni l'usage commercial, ni le partage avec un club (5.5) |
+| Les adversaires sont analysés autant que l'OLB | Scouting secondaire (« dossier adversaire ») | D-19 : modèle **multi-équipes symétrique**, M11 refondu en « analyse des adversaires », livré dès la phase 2 | Plus de données de référence (effectifs adverses) à maintenir ; volume de vidéos plus élevé |
+| Se baser sur Sqvad | — | Section 5.6 et annexe D : reprise du socle fonctionnel de Sqvad (codage, statistiques, lien clip, exports), écart assumé sur la gestion de club, le mobile et le direct | La partie « codage + statistiques » seule ne différencie pas le produit, Sqvad la propose déjà à bas prix |
 
 ---
 
@@ -293,7 +302,7 @@ Les phases indiquées suivent la feuille de route v0.2 (section 11).
 | UC-10 | Valider la liste des tirs détectés (position, résultat, tireur) en file d'attente | Analyste | 2 | M |
 | UC-11 | Afficher la carte de tirs d'un joueur sur une saison avec filtres | Coach | 2 | M |
 | UC-17 | Créer une playlist de clips pour un joueur et l'exporter en vidéo | Adjoints | 2 | M |
-| UC-15 | Analyser un match diffusé d'un adversaire et coder ses systèmes avec assistance | Adjoints | 2 (codage), 3 (assistance) | M |
+| UC-15 | Analyser un match diffusé d'un adversaire (y compris entre deux adversaires) et consulter son profil d'équipe et de joueurs | Adjoints | 2 | M |
 | UC-18 | Sauvegarder et restaurer la bibliothèque | Administrateur | 2 | M |
 | UC-12 | Rejouer n'importe quelle possession sur le terrain 2D avec passes et tir | Coach, joueurs | 3 | M |
 | UC-13 | Définir une règle de coaching et consulter ses occurrences | Coach, adjoints | 3 | S |
@@ -321,7 +330,7 @@ Les phases indiquées suivent la feuille de route v0.2 (section 11).
 
 | Élément exclu | Raison | Évolution possible |
 |---|---|---|
-| **Capture ou enregistrement des flux de diffusion** (LNB TV ou autre) par l'application | Décision proposée D-15 : un produit vendu ne peut pas embarquer une fonction de contournement des conditions d'utilisation ou des protections (DRM) d'un diffuseur ; l'application **importe des fichiers** obtenus par l'utilisateur dans le respect de ses droits | Partenariat ou licence avec le détenteur des droits ; import depuis une plateforme d'échange vidéo entre clubs si elle existe (à vérifier) |
+| **Capture ou enregistrement des flux de diffusion** (LNB TV ou autre) par l'application | Décision proposée D-15 : un produit vendu ne peut pas embarquer une fonction de contournement des conditions d'utilisation ou des protections (DRM) d'un diffuseur ; l'application **importe des fichiers** obtenus par l'utilisateur dans le respect de ses droits | Partenariat ou licence avec le détenteur des droits ; import depuis une plateforme d'échange vidéo entre clubs si elle existe (à vérifier) ; voir 5.5 |
 | Analyse **en direct** pendant le match | Latence, matériel, ergonomie au banc | Codage manuel en direct sur tablette en mode serveur local (après la version 1) |
 | Pilotage d'une **caméra** | Le matériel de captation est hors du logiciel | Pilotage d'une caméra IP (après la version 1) |
 | Application **web ou mobile** grand public | Pas de besoin identifié ; contraire au principe local d'abord | Mode serveur local pour tablette (phase 5, option) |
@@ -358,12 +367,50 @@ Cas d'usage retenu par Clément (D-17) : **la reconnaissance et l'analyse d'une 
 |---|---|---|---|
 | EF-COM-01 | Aucune donnée propre à l'OLB codée en dur : l'**équipe propre**, ses couleurs, son logo et sa charte de rapport sont des paramètres | M | 1 |
 | EF-COM-02 | **Marque** du produit distincte de celle du club (nom, icône, site), sous réserve des droits sur la marque « OLB » | S | 1 (nom de travail), 5 |
-| EF-COM-03 | **Licence d'utilisation** du produit (contrat de licence utilisateur final) affichée à l'installation | M | 1 (version pilote), 5 |
+| EF-COM-03 | **Licence d'utilisation** du produit (contrat de licence utilisateur final) acceptée à l'installation ; elle stipule que **l'utilisateur est seul responsable de l'origine des vidéos importées et de la détention des droits** nécessaires à leur analyse, et que le produit ne fournit aucun moyen de capture | M | 1 (version pilote), 5 |
 | EF-COM-04 | **Activation** par clé de licence liée au club et au nombre de postes, fonctionnant hors ligne après activation | S | 5 |
 | EF-COM-05 | **Mentions de licences tierces** (composants open source et modèles) générées automatiquement et accessibles dans l'application | M | 1 |
 | EF-COM-06 | Canaux de mise à jour (stable, pilote) pour livrer des versions de test au club pilote sans affecter les autres clients | S | 2 |
 | EF-COM-07 | Collecte de diagnostics **uniquement à l'initiative de l'utilisateur** (export d'un paquet de diagnostic), aucune télémétrie par défaut | M | 1 |
 | EF-COM-08 | Documentation utilisateur et guide d'installation livrés avec le produit | M | 2 |
+
+### 5.5 Sources vidéo : phase de développement et phase commerciale
+
+Clément a précisé le 12 décembre 2026 : pour le développement et les tests, il envisage d'**enregistrer par capture d'écran** des matchs diffusés sur LNB TV ; à terme, il faudra **des droits de récupération des matchs diffusés**, ou une **caméra fixe du club**. Ce document distingue donc deux régimes.
+
+| | Phase de développement et de test | Phase commerciale (club pilote, puis clients) |
+|---|---|---|
+| Source | Captures d'écran de matchs diffusés sur LNB TV, réalisées par Clément | Fichiers fournis par le club : vidéos obtenues avec des droits de récupération (diffuseur, ligue, échanges entre clubs) ou filmées par sa propre caméra fixe |
+| Qui capture | Clément, en dehors du produit, avec un outil tiers | Le club, en dehors du produit |
+| Usage | Constitution des jeux de référence, entraînement et évaluation des modèles, démonstrations **internes** | Analyse par le staff du club, dans le cadre de ses droits |
+| Ce que fait le produit | Importer un fichier, comme pour tout utilisateur | Idem |
+| Responsabilité de l'origine | Clément | Le club (licence d'utilisation, EF-COM-03) |
+| Point d'attention | Voir ci-dessous | Démonstrations commerciales uniquement sur des vidéos dont les droits sont acquis (ENF-52) |
+
+**Ce que les conditions d'utilisation impliquent, dit franchement** (analyse de travail, pas un avis juridique) :
+
+- Les conditions d'utilisation de LNB TV **n'ont pas pu être lues** depuis l'environnement de rédaction : la recherche n'a pas renvoyé leur texte. Elles doivent être lues directement sur la plateforme, en particulier les clauses sur l'enregistrement, la reproduction, l'usage privé et l'usage commercial. Les conditions d'abonnement des plateformes comparables (par exemple celles de Ligue 1+) réservent en général le contenu à un **usage privé, personnel et non commercial** et interdisent la reproduction, l'enregistrement et la rediffusion ; il est probable, **sans que ce soit vérifié**, que LNB TV contienne des clauses de même nature.
+- En droit français, l'**exception de copie privée** autorise sous conditions une copie à usage strictement personnel, à partir d'une source licite. Elle **ne couvre pas** : le contournement d'une mesure technique de protection (DRM), un usage collectif ou commercial, la remise des fichiers à un tiers (le club), ni leur utilisation dans des démonstrations commerciales.
+- Utiliser des images pour **entraîner des modèles** d'un produit vendu est une zone grise : les statistiques et positions extraites ne sont pas protégées comme les images elles-mêmes, mais les jeux de référence contiennent des images. Ces jeux restent donc **sur le poste de Clément**, ne sont **jamais distribués** avec le produit, et les modèles distribués ne contiennent aucune image.
+- Conséquence pratique : la capture d'écran pour le développement est **ton arbitrage**, à faire en connaissance de cause après lecture des conditions de LNB TV. Le produit lui-même n'en dépend pas, puisqu'il n'embarque aucune fonction de capture (D-15). Pour la phase commerciale, la voie robuste est l'obtention de **droits de récupération** (ligue, diffuseur ou échanges vidéo entre clubs, à vérifier) ou la **caméra fixe** du club.
+
+**Exigences** :
+
+| Réf. | Exigence | Prio. | Phase |
+|---|---|---|---|
+| EF-SRC-01 | Le produit importe des fichiers vidéo locaux ; il ne contient **aucune fonction** de capture d'écran, d'enregistrement de flux ou de contournement de protection | M | 1 |
+| EF-SRC-02 | À l'import, l'utilisateur indique l'**origine** de la vidéo (diffusion, caméra du club, échange entre clubs, autre) ; l'information est conservée et affichée | M | 1 |
+| EF-SRC-03 | Les captures d'écran étant souvent de qualité variable (cadence irrégulière, doublons d'images, bandeau d'interface du lecteur web, compression), l'import **normalise** la vidéo : cadence constante, suppression des doublons, recadrage de la zone de jeu | M | 1 |
+| EF-SRC-04 | Les jeux de référence et données d'entraînement sont stockés dans un espace de développement **séparé** de la bibliothèque produit, et exclus de tout paquet distribué | M | 1 |
+
+### 5.6 Positionnement face à Sqvad (référence fonctionnelle)
+
+Sqvad (sqvad.fr) est un logiciel commercial français de **statistiques et d'analyse vidéo du basket**, étudié sur son site public le 12 décembre 2026 (pages accueil, tarifs, produit vidéo, confidentialité). La comparaison détaillée figure en **annexe D**. Synthèse :
+
+- **Ce que Sqvad fait déjà, et bien** : saisie manuelle des statistiques (console en direct et « mode film » sur la vidéo, où un tag crée à la fois la statistique et la séquence), calage de l'horloge par ancres par période, bibliothèque de séquences filtrable, lien de chaque statistique vers ses clips, indicateurs avancés (Four Factors, OER/DER/NET, possessions, compositions et On/Off, connexions passeur-marqueur, évaluation FIBA, carte de tirs), scouting adverse, éditeur de systèmes de jeu, exports CSV, PDF, MP4 et JSON, multi-plateformes (iOS, Android, macOS, navigateur, Windows annoncé), gestion de club (convocations, entraînements, charge, bien-être, infirmerie), pour **89 à 399 € par an**.
+- **Ce que Sqvad ne fait pas, d'après son site** : aucune **reconnaissance automatique** (ni suivi des joueurs, ni détection du ballon ou des tirs), aucune **position des joueurs** sur le terrain hors position de tir saisie, pas de **rejeu 2D**, pas de mesures spatiales (espacement, distances), pas de mention de **caméra fixe** ni du niveau LNB.
+- **Conséquence pour le produit de Clément** : la partie « codage manuel + statistiques + clips », à elle seule, **ne différencie pas** le produit ; elle doit être au niveau de Sqvad (c'est la base attendue par un staff) mais la **différenciation** repose sur : (1) la reconnaissance automatique qui réduit le temps de saisie, (2) les données spatiales (positions de tous les joueurs, rejeu 2D, espacement, contexte défensif des tirs), (3) l'analyse automatisée des adversaires à partir de leurs vidéos, (4) le fonctionnement local sans cloud, (5) un positionnement **professionnel** (LNB, centres de formation) plutôt qu'amateur.
+- **Risque assumé** : la différenciation repose sur la brique la plus risquée techniquement (la vision sur diffusion). Si elle échoue, le produit se retrouve face à Sqvad sans avantage décisif. D'où l'importance du jalon J1 (mesure) avant tout investissement lourd dans le reste.
 
 ---
 
@@ -383,7 +430,7 @@ Cas d'usage retenu par Clément (D-17) : **la reconnaissance et l'analyse d'une 
 | M08 | Statistiques et tableaux de bord | 2 | M02, M06 ou M07 |
 | M09 | Vue tactique 2D et rejeu des possessions | 1 (une possession), 3 (complet) | M04, M05 |
 | M10 | Clips, playlists et présentation | 1 (clip de possession), 2 | M03 |
-| M11 | Scouting adverse | 2 (codage), 3 (assisté) | M05, M07, M10 |
+| M11 | Analyse des adversaires (scouting), multi-équipes | 1 (effectifs), 2 (profils, face-à-face), 3 (rapports) | M05, M07, M10 |
 | M12 | Règles de coaching | 3 | M05, M08 |
 | M13 | Rapports et exports | 1 (fiche de possession), 3 (rapports) | M08, M10 |
 | M14 | Import de données publiques | 2 | M02 |
@@ -438,7 +485,7 @@ Cas d'usage retenu par Clément (D-17) : **la reconnaissance et l'analyse d'une 
 | EF-M02-05 | Gérer la **feuille de match** : joueurs présents, cinq de départ, numéros portés ce jour-là | M | 2 |
 | EF-M02-06 | Gérer les **séances d'entraînement** (date, thème, joueurs présents) et les **exercices** (nom, type, durée, composition des groupes avec couleur de chasuble) | M | 1 (minimal), 2 |
 | EF-M02-07 | Importer l'effectif et le calendrier depuis un fichier CSV ou depuis l'import public (M14) | S | 2 |
-| EF-M02-08 | Gérer un **référentiel de systèmes de jeu** du coach (nom, description, schéma) utilisé par le codage et les règles | S | 4 |
+| EF-M02-08 | Gérer un **référentiel de systèmes de jeu** du coach (nom, description, schéma), avec un **éditeur graphique** (playbook, fonction présente chez Sqvad), utilisé par le codage et les règles | S | 3 |
 
 **Règle de gestion** : **RG-04** : un joueur peut changer de numéro et d'équipe ; l'identité d'un joueur est indépendante de son numéro, et les statistiques s'agrègent par joueur, pas par numéro.
 
@@ -663,20 +710,25 @@ Cas d'usage retenu par Clément (D-17) : **la reconnaissance et l'analyse d'une 
 | EF-M10-06 | **Export** d'une playlist en un fichier MP4 unique (avec titres et annotations incrustés, calques facultatifs) ou en fichiers séparés | M | 2 |
 | EF-M10-07 | Export vers les joueurs avec **filigrane** facultatif (nom du destinataire) pour limiter les fuites | S | 5 |
 
-### 6.11 M11 — Scouting adverse
+### 6.11 M11 — Analyse des adversaires (scouting)
 
-**Objectif** : préparer un adversaire à partir de vidéos de diffusion ou d'échanges entre clubs, avec le même pipeline de diffusion que les matchs de l'OLB (v0.2), sous réserve des droits sur les vidéos.
+**Objectif** : analyser les adversaires **au même titre que l'équipe propre** (D-19), à partir de leurs vidéos de diffusion, avec le même pipeline (M04, M05), le même codage (M07) et les mêmes tableaux de bord (M08). Le scouting n'est plus une fonction de fin de projet : il est **central** et livré dès la phase 2.
+
+**Principe de modèle de données** : aucune différence de structure entre l'équipe propre et une équipe adverse. Toute équipe a un effectif par saison, des matchs, des vidéos, des événements et des statistiques. Un même match diffusé entre deux adversaires de l'OLB (par exemple Vichy contre Pau) est analysable : il alimente les dossiers des deux équipes.
 
 **Exigences**
 
 | Réf. | Exigence | Prio. | Phase |
 |---|---|---|---|
-| EF-M11-01 | Dossier **adversaire** regroupant ses vidéos, son effectif, ses statistiques publiques et les codages existants | M | 3 |
-| EF-M11-02 | Analyse des vidéos de diffusion avec le même pipeline que pour l'OLB (M04, M05) et **codage assisté** des systèmes (M07) | M | 3 |
-| EF-M11-03 | Profil de l'adversaire : zones de tir préférées, rythme, répartition des tirs, joueurs clés, systèmes fréquents et leur efficacité, tendances en fin de match | M | 3 |
-| EF-M11-04 | Fiches individuelles des joueurs adverses (main forte, zones, tendances) | S | 3 |
-| EF-M11-05 | Rapport adverse type (M13), avec clips liés | M | 3 |
-| EF-M11-06 | Codage manuel complet possible dès la phase 2 (sans reconnaissance automatique) | S | 2 |
+| EF-M11-01 | Gestion de **toutes les équipes** de la compétition (et d'autres compétitions), de leurs **effectifs** par saison, de leurs numéros et de leurs couleurs de maillot, importables (CSV, données publiques M14) | M | 1 (minimal), 2 |
+| EF-M11-02 | **Bibliothèque vidéo par équipe** : une vidéo de match est rattachée aux deux équipes ; filtre « tous les matchs vidéo de l'équipe X » | M | 2 |
+| EF-M11-03 | Analyse des matchs **entre deux adversaires** (sans l'OLB) avec le même pipeline et la même validation | M | 2 |
+| EF-M11-04 | **Profil d'équipe** : rythme, répartition et efficacité des tirs par zone, Four Factors, joueurs clés, compositions les plus utilisées, systèmes fréquents et leur efficacité, tendances par période et en fin de match | M | 2 |
+| EF-M11-05 | **Fiches individuelles** des joueurs adverses : zones de tir, main forte, tendances (catch and shoot ou après dribble), efficacité selon la défense | M | 2 |
+| EF-M11-06 | **Face-à-face** : comparaison d'une équipe adverse avec l'équipe propre, indicateur par indicateur | M | 2 |
+| EF-M11-07 | Codage assisté des **systèmes** adverses (M07) avec suggestion par similarité avec les systèmes déjà codés | S | 3 |
+| EF-M11-08 | **Rapport de préparation** d'un adversaire (M13), avec playlists de clips par thème (systèmes, joueurs clés, défense) | M | 3 |
+| EF-M11-09 | Préparation d'un match : sélection de l'adversaire de la prochaine journée, regroupement automatique de ses derniers matchs vidéo et de ses statistiques | S | 3 |
 
 ### 6.12 M12 — Règles de coaching
 
@@ -1258,7 +1310,7 @@ Les lots durent de 1 à 3 semaines (hypothèse d'effort à temps partiel, à rec
 
 ### 11.3 Phase 1 — Tranche verticale « une possession finie par un tir »
 
-**Prérequis** : disposer d'au moins **deux matchs diffusés** sous forme de fichiers, obtenus dans le respect des conditions d'utilisation du diffuseur et utilisés uniquement pour le développement (Q-10) ; valider D-14 (licences) avant L1.3.
+**Prérequis** : disposer d'au moins **deux matchs diffusés** sous forme de fichiers, réalisés par Clément par capture d’écran de LNB TV (section 5.5), utilisés uniquement pour le développement et jamais distribués (EF-SRC-04) ; valider D-14 (licences) avant L1.3.
 
 | Lot | Contenu | Critère de sortie | Skills |
 |---|---|---|---|
@@ -1285,6 +1337,7 @@ Les lots durent de 1 à 3 semaines (hypothèse d'effort à temps partiel, à rec
 | L2.4 — Tableaux de bord v1 | Pages saison, match, joueur ; filtres globaux et croisés ; lien vers les clips ; qualité des données affichée | Démonstration au staff (si le pilote est engagé) |
 | L2.5 — Import public | Connecteur vers une source publique autorisée, rapprochement des joueurs | Statistiques publiques des matchs importées (si les conditions d'utilisation le permettent) |
 | L2.6 — Clips, playlists, sauvegarde | Clips, playlists, présentation, export MP4 ; sauvegarde et restauration ; export et import de paquets de match ; configuration de poste importable ; canaux de mise à jour | Une playlist par joueur exportée ; restauration réussie sur un autre poste |
+| L2.8 — Adversaires | Effectifs de toutes les équipes, bibliothèque par équipe, analyse de matchs entre adversaires, profils d'équipe et de joueurs, face-à-face | Profil complet d'un adversaire à partir de 2 de ses matchs |
 | L2.7 — Gestion des modèles | Catalogue des modèles, export des données validées pour l'entraînement, évaluation sur le jeu de référence | Un modèle réentraîné sur les données validées, mesuré avant activation |
 
 **Jalon J2** : un match diffusé complet analysé et validé de bout en bout ; premiers indicateurs consultés.
@@ -1297,7 +1350,7 @@ Les lots durent de 1 à 3 semaines (hypothèse d'effort à temps partiel, à rec
 | L3.2 — Rejeu complet | Rejeu de toutes les possessions, superpositions, export vidéo | Démonstration |
 | L3.3 — Schémas et règles | Schémas simples, référentiel des systèmes du coach, règles de coaching, constats expliqués | Règles définies avec le coach et évaluées sur 3 matchs |
 | L3.4 — Rapports | Post-match, individuel, adverse ; charte du club | Rapport post-match produit en routine |
-| L3.5 — Scouting | Dossier adversaire, profil adverse, codage assisté des systèmes | Temps de préparation d'un adversaire mesuré |
+| L3.5 — Préparation des adversaires | Rapport de préparation, playlists par thème, codage assisté des systèmes, préparation de la prochaine journée | Temps de préparation d'un adversaire mesuré |
 
 **Jalon J3** : rapport post-match et rapport adverse produits en routine.
 
@@ -1333,7 +1386,7 @@ Les lots durent de 1 à 3 semaines (hypothèse d'effort à temps partiel, à rec
 | Cadre contractuel et propriété intellectuelle | Avant la présentation au club (J1b) | Contrat de travail de Clément, structure de commercialisation, marque, contrat de licence |
 | Licences | Phase 1 (choix du détecteur) | Manifeste des licences des modèles, jeux de données et binaires ; contrôle dans l'intégration continue |
 | RGPD | Avant la phase 1 pour les vidéos de développement ; avant le pilote pour le club | 8.6 |
-| Benchmark des solutions du marché | Avant J1b | Situer l'apport face aux outils commerciaux d'analyse vidéo du basket |
+| Benchmark des solutions du marché | Avant J1b | Comparaison avec Sqvad faite sur son site (annexe D) ; à compléter par un **essai réel** de Sqvad et par les outils professionnels (internationaux) d'analyse vidéo du basket |
 | Co-conception avec le staff | Dès le pilote engagé | Démonstration à chaque jalon, vocabulaire, règles de coaching |
 | Mesure | Chaque phase | Jeux de référence, métriques, notes de résultats |
 
@@ -1361,7 +1414,7 @@ Aucune durée n'est engagée à ce stade. Proposition : estimer la phase 1 à l'
 - **Jeu B — match diffusé complet** : un match codé manuellement (événements FIBA + positions de tir) et un échantillon d'images annoté (ballon, joueurs) (phase 2).
 - **Jeu C — caméra fixe** : entraînement et match à domicile, positions et identités annotées (phase 4).
 
-Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraînement des modèles (séparation entraînement / évaluation). Leur constitution est elle-même soumise aux droits sur les vidéos (Q-10).
+Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraînement des modèles (séparation entraînement / évaluation). Leur constitution est elle-même soumise aux droits sur les vidéos (5.5).
 
 ### 12.3 Métriques
 
@@ -1384,7 +1437,7 @@ Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraîneme
 
 | Réf. | Risque | P | I | Mesures de réduction |
 |---|---|---|---|---|
-| R-08 | **Droits sur les vidéos de diffusion** : les conditions d'utilisation du diffuseur peuvent interdire l'enregistrement, l'analyse ou l'usage commercial ; le flux peut être protégé (DRM). Pour un produit vendu, c'est le **risque n° 1** | 3 | 3 | D-15 (pas de captation dans le produit) ; lecture des conditions d'utilisation avant la phase 1 ; usage de développement strictement privé ; pour le club : vidéos obtenues par ses propres canaux (échanges entre clubs, ligue) ; à terme, accord avec le détenteur des droits ; démonstrations sur vidéos dont les droits sont acquis |
+| R-08 | **Droits sur les vidéos de diffusion** : les conditions d'utilisation du diffuseur peuvent interdire l'enregistrement, l'analyse ou l'usage commercial ; le flux peut être protégé (DRM). Pour le développement, la capture d'écran de LNB TV est l'arbitrage de Clément (5.5) ; pour un produit vendu, c'est le **risque n° 1** | 3 | 3 | D-15 (aucune capture dans le produit, responsabilité de l'origine côté utilisateur, EF-COM-03) ; jeux de référence jamais distribués (EF-SRC-04) ; lecture des conditions d'utilisation avant la phase 1 ; usage de développement strictement privé ; pour le club : vidéos obtenues par ses propres canaux (échanges entre clubs, ligue) ; à terme, accord avec le détenteur des droits ; démonstrations sur vidéos dont les droits sont acquis |
 | R-17 | **Difficulté technique de la diffusion** : caméra mobile, zooms, coupures, ralentis, joueurs hors champ, habillage graphique ; plus de validation humaine qu'en caméra fixe | 3 | 2 | Tranche verticale semi-automatique ; correction de calibration sur images clés ; exploitation du bandeau de score ; mesure du temps humain par possession ; caméra fixe en phase 4 |
 | R-02 | **Adhésion du staff** : le club n'est pas informé ; risque de construire à côté du besoin, ou d'un refus | 2 | 3 | Présentation précoce (J1b) d'une démonstration concrète ; benchmark ; proposition de pilote ; le codage manuel apporte de la valeur même sans vision parfaite |
 | R-14 | **Cadre contractuel** : clause d'exclusivité ou de propriété des créations dans le contrat de travail de Clément ; absence de structure de commercialisation | 2 | 3 | Vérifier le contrat de travail avant la présentation au club ; choisir une structure juridique avant toute vente |
@@ -1394,7 +1447,7 @@ Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraîneme
 | R-05 | **Matériel** : postes du club inconnus ; traitement trop long sans GPU | 2 | 2 | Mesure dès L1.1 sur le poste de Clément ; analyse limitée à la possession ou au match ; traitement de nuit ; configuration recommandée communiquée au club |
 | R-09 | **Ampleur du projet** pour une personne à temps partiel, accrue par le passage à la diffusion et par les obligations d'éditeur | 3 | 3 | Tranche verticale, lots courts, jalons de décision, appui sur les skills Claude (section 15), report assumé des fonctions secondaires |
 | R-07 | **RGPD et droit à l'image**, y compris pour l'usage promotionnel du produit | 2 | 3 | 8.6 (ENF-49 à ENF-53) ; démonstrations sur vidéos dont les droits sont acquis |
-| R-13 | **Outils commerciaux** couvrant déjà le besoin (le club en utilise peut-être déjà un) | 2 | 2 | Benchmark avant J1b ; positionnement sur le local, la confidentialité, le lien vidéo-données et le coût |
+| R-13 | **Outils commerciaux** couvrant déjà le besoin : Sqvad propose codage vidéo, statistiques avancées et scouting pour 89 à 399 € par an ; le club en utilise peut-être déjà un | 3 | 2 | Annexe D ; différenciation sur la reconnaissance automatique et les données spatiales ; gain de temps à mesurer et à démontrer ; essai de Sqvad avant J1b |
 | R-10 | **Maintenance sur deux systèmes** (vues web, signatures, codecs) | 2 | 2 | Intégration continue en matrice ; copie de travail H.264 ; tests bout en bout automatisés |
 | R-11 | **Volumétrie vidéo** (≈ 7 Go par match diffusé en 1080p ; plus de 1 To par saison avec les entraînements en phase 4) | 2 | 2 | Stockage externe ou NAS, conservation, réencodage d'archivage |
 | R-15 | **Faux positifs d'antivirus** sur le moteur empaqueté | 2 | 1 | Signature dès la phase 1, mode `--onedir` si nécessaire, déclaration auprès des éditeurs |
@@ -1431,11 +1484,11 @@ Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraîneme
 | Premier cas d'usage | **Répondu** : possession finie par un tir | D-17, 5.3 |
 | Postes | **Partiellement répondu** : poste de Clément pour le développement, déploiement multi-postes | H-06, ENF-47 |
 | Licences (AGPL, YOLO Ultralytics, FFmpeg) | **Décision proposée** D-14 | 9.8 |
-| Droits LNB TV | **Ouvert, devenu bloquant** | R-08, Q-10 |
+| Droits LNB TV | **Partiellement répondu** : capture d'écran pour le développement, droits de récupération ou caméra fixe à terme ; conditions d'utilisation à lire | 5.5, R-08, Q-10b |
 | RGPD | Ouvert : cadre d'éditeur proposé | 8.6 |
 | Tablette au banc | Hypothèse H-07 | 9.9, Q-07 |
 | Multi-utilisateurs | Hypothèse H-02 | 9.9, Q-06 |
-| Benchmark des solutions du marché | Non réalisé, prioritaire avant J1b | 11.8, R-13 |
+| Benchmark des solutions du marché | **Sqvad étudié** sur son site (annexe D) ; essai réel et autres outils à faire | 5.6, annexe D, R-13 |
 
 ### 14.3 Questions à Clément
 
@@ -1444,12 +1497,14 @@ Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraîneme
 | Réf. | Question | Pourquoi elle bloque |
 |---|---|---|
 | Q-14 | Valides-tu la **décision D-14** : pas de YOLO d'Ultralytics ni d'autre composant AGPL / GPL dans le produit, au profit d'une pile sous licence permissive (avec une comparaison interne à Ultralytics pour mesurer l'écart) ? | Conditionne le choix du détecteur du lot L1.4 |
-| Q-10 | **Comment obtiens-tu les vidéos de diffusion** (plateforme, abonnement, outil d'enregistrement, qualité, présence de DRM) ? As-tu lu les conditions d'utilisation de la plateforme sur l'enregistrement et l'usage ? | Conditionne le jeu de référence de la phase 1 et la possibilité même du produit sur la diffusion (R-08) |
 
 **Questions importantes mais non bloquantes** (le document avance sous hypothèse) :
 
 | Réf. | Question | Hypothèse retenue en attendant |
 |---|---|---|
+| Q-18 | Le produit vise-t-il uniquement le **niveau professionnel** (LNB Élite, Élite 2, centres de formation) ou aussi les **clubs amateurs** (FFBB), marché de Sqvad ? | Niveau professionnel d'abord ; la décision oriente les intégrations (FFBB) et le prix |
+| Q-19 | Quel **modèle commercial** envisages-tu (licence annuelle par club, par poste, essai gratuit) ? | À décider avant J1b |
+| Q-10b | As-tu pu lire les **conditions d'utilisation de LNB TV** sur l'enregistrement et l'usage ? | Section 5.5 : capture d'écran pour le développement, à ton arbitrage |
 | Q-04 | As-tu vérifié la compatibilité avec ton **contrat de travail** (exclusivité, propriété des créations), et sous quelle **structure** comptes-tu vendre le produit ? | À trancher avant la présentation au club |
 | Q-08 | Acceptes-tu d'engager dès la phase 1 les **coûts de signature** (programme développeur Apple, signature de code Windows) ? | Oui, prévu au lot L1.1 |
 | Q-06 | « Duplicable sur plusieurs postes » : s'agit-il seulement d'installer le produit sur plusieurs postes, ou de **travailler à plusieurs sur la même bibliothèque** ? | H-02 : installation multi-postes, bibliothèque par poste |
@@ -1606,3 +1661,62 @@ Les définitions reprennent la section 7 du cadrage, corrigée et portée en SQL
 | 14 et 12.12. Questions ouvertes | 14 |
 | 15. Prochaines actions | 11.8, 14.3 |
 | 16. Architecture desktop (référence) | 2.1, 8, 9, 11 |
+
+---
+
+## Annexe D — Comparaison fonctionnelle avec Sqvad
+
+**Source** : site public sqvad.fr, pages lues le 12 décembre 2026 : accueil, `/tarifs`, `/produit/video`, `/privacy.html`, `/assistance` (questions seulement). Non lues : conditions d'utilisation, tutoriels, pages performance, club et santé. Les informations ci-dessous reflètent **ce que le site annonce**, pas un test du produit. Un essai gratuit de 30 jours étant proposé, un **test réel** est recommandé avant la présentation au club (J1b).
+
+### D.1 Profil de Sqvad
+
+| Élément | Ce que le site annonce |
+|---|---|
+| Nature | « Le logiciel de statistiques et d'analyse vidéo » pour le basket ; produit commercial français |
+| Cibles | Clubs amateurs et semi-professionnels, coachs, staff, analystes, joueurs, familles ; références FFBB, FIBA |
+| Plateformes | iPhone et iPad, Android, macOS (Intel et Apple Silicon), navigateur ; Windows « en préparation » |
+| Hébergement | Cloud (Google Firebase, région Belgique) ; la vidéo est décrite comme restant sur la machine, sans que le stockage soit précisé |
+| Tarifs | Essai 30 jours ; Coach 89 € par an (sans vidéo) ; Performance 199 € par an (vidéo, scouting) ; Club 399 € par an (3 équipes) |
+| Clients cités | Aucun nommément |
+
+### D.2 Comparaison fonction par fonction
+
+Légende de la colonne « Décision » : **Reprendre** (fonction attendue, à proposer au moins au même niveau), **Dépasser** (fonction reprise et enrichie par la reconnaissance automatique), **Écarter** (hors cible ou contraire aux principes du produit), **Plus tard** (après la version 1).
+
+| Domaine | Sqvad (selon son site) | Produit de Clément (cible) | Décision | Module |
+|---|---|---|---|---|
+| Saisie des statistiques sur vidéo | « Mode film » : un tag crée la statistique et la séquence | Codage manuel (M07) **et** propositions automatiques à valider (M05, M06) | **Dépasser** | M07, M06 |
+| Saisie en direct pendant le match | Console de saisie en direct | Hors version 1 (H-07) | **Plus tard** | — |
+| Calage de l'horloge | Ancres par période | Repères par période (RG-09) **et** lecture automatique du bandeau de score (EF-M04-07) | **Dépasser** | M04, M07 |
+| Lien statistique → clips | Oui | Oui, pour tout indicateur (EF-M08-03) | **Reprendre** | M08 |
+| Bibliothèque de séquences | Filtrable par joueur, action, période | Idem, plus filtres spatiaux (zone du terrain) et tactiques | **Dépasser** | M10 |
+| Feuille de statistiques, play-by-play, temps de jeu, +/− | Oui | Oui | **Reprendre** | M08 |
+| Évaluation FIBA, Four Factors, OER / DER / NET, possessions | Oui | Oui (annexe B, à compléter par l'évaluation FIBA) | **Reprendre** | M08 |
+| Compositions et On/Off | Oui | Oui (cinq en jeu) | **Reprendre** | M08 |
+| Connexions passeur-marqueur | Oui | Oui, et **réseau de passes complet** (toutes les passes, pas seulement les passes décisives) | **Dépasser** | M08, M09 |
+| Carte de tirs | Oui (position saisie) | Position **mesurée** automatiquement, avec contexte (défenseur le plus proche, type de tir) | **Dépasser** | M05, M08 |
+| Positions de tous les joueurs, rejeu 2D, espacement | Non mentionné | Oui (cœur de la différenciation) | **Différenciation** | M05, M09 |
+| Reconnaissance automatique (joueurs, ballon, tirs, passes) | Non mentionnée | Oui, avec validation assistée | **Différenciation** | M05, M06 |
+| Scouting adverse | Oui (formule Performance), stats adverses saisies en mode film, import des feuilles FFBB adverses | Analyse automatisée des vidéos adverses, profils d'équipe et de joueurs, face-à-face (M11) | **Dépasser** | M11 |
+| Comparateur, face-à-face | Oui | Oui (EF-M11-06) | **Reprendre** | M11 |
+| Éditeur de systèmes de jeu (playbook) | Oui | Référentiel des systèmes (EF-M02-08), à étendre en **éditeur graphique** relié aux systèmes détectés | **Reprendre**, priorité S | M02, M12 |
+| Règles de coaching explicables | Non mentionné | Oui (M12) | **Différenciation** | M12 |
+| Exports CSV, PDF, MP4, JSON | Oui | Oui (M13, M10) | **Reprendre** | M10, M13 |
+| Partage aux joueurs | Séquences partagées | Exports de playlists, filigrane (EF-M10-07) | **Reprendre** | M10 |
+| Lien public du score en direct pour les familles | Oui | Hors cible (staff professionnel, confidentialité) | **Écarter** | — |
+| Synchronisation FFBB, import des feuilles de match FFBB | Oui | Import CSV et données publiques (M14) ; pour le niveau LNB, données de la ligue à étudier ; FFBB utile si le produit vise aussi les clubs amateurs (Q-18) | **Reprendre** sous condition | M14 |
+| Gestion de club : convocations, annonces, appel, calendrier | Oui | Hors cœur du produit ; outils dédiés existants | **Écarter** | — |
+| Charge d'entraînement (sRPE, ACWR), bien-être | Oui | Charge mesurée par la vidéo en caméra fixe (phase 4) ; questionnaires de bien-être hors cible | **Plus tard** (physique mesurée) / **Écarter** (questionnaires) | M08 |
+| Infirmerie | Oui | **Données de santé** : exclues (5.2) | **Écarter** | — |
+| Applications mobiles (iOS, Android) | Oui | Desktop macOS et Windows ; tablette via mode serveur local (option phase 5) | **Plus tard** | 9.9 |
+| Hébergement cloud et synchronisation | Firebase (UE) | **Local d'abord** (D-07), synchronisation optionnelle | **Écarter** par défaut | 9.9 |
+| Multi-équipes et multi-administrateurs | Formule Club (3 équipes) | Toutes les équipes de la compétition (D-19) ; profils locaux | **Dépasser** | M11, M15 |
+| Essai gratuit, formules annuelles | Oui | Modèle commercial à définir (Q-19) | À décider | 5.4 |
+
+### D.3 Enseignements
+
+1. **Le socle attendu est connu** : un staff habitué à un outil comme Sqvad s'attend au minimum au codage sur vidéo avec lien clip, aux indicateurs avancés, aux compositions, au scouting et aux exports. Ces fonctions sont prévues aux phases 2 et 3 ; elles doivent atteindre le même niveau d'ergonomie (saisie rapide au clavier ou au toucher).
+2. **La différenciation est réelle mais concentrée sur la vision** : données spatiales, rejeu 2D, automatisation de la saisie et de l'analyse des adversaires. Le jalon J1 mesure précisément si cette différenciation est atteignable.
+3. **Le prix de référence est bas** (89 à 399 € par an). Un produit plus cher doit le justifier par un **gain de temps mesuré** et par des analyses impossibles à saisir à la main. Le niveau professionnel (LNB) est plus tolérant au prix que le niveau amateur, mais exige plus de qualité.
+4. **Ce qu'il ne faut pas copier** : la gestion de club, les données de santé, le cloud par défaut et le lien public, qui éloigneraient le produit de son cœur et de ses principes de confidentialité.
+5. **À vérifier par un essai** : la qualité réelle du mode film, la gestion des fichiers vidéo, le scouting, et la manière dont Sqvad traite les vidéos de diffusion.
