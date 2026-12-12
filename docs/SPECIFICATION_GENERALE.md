@@ -16,7 +16,8 @@
 |---|---|---|
 | 0.1 | 12/12/2026 | Première version, rédigée sous hypothèses (caméra fixe prioritaire, démonstrateur personnel) |
 | 0.2 | 12/12/2026 | Intégration des réponses de Clément : **produit commercial** dont il est propriétaire, client pilote OLB ; **vidéo de diffusion en priorité**, caméra fixe en appui ; **premier cas d'usage = une possession finie par un tir** ; **plusieurs postes** dès le départ ; développement appuyé sur les **skills Claude**. Conséquences : section 2.5 (synthèse des changements), feuille de route réordonnée (section 11), licences traitées comme décision (9.8), droits de diffusion et RGPD commercial (8.6, 13), distribution signée dès la phase 1 (8.4), méthode de développement (section 15) |
-| 0.3 | 12/12/2026 | Source vidéo précisée (capture d'écran de LNB TV pour le développement et les tests, puis droits de récupération ou caméra fixe du club) : section 5.5 ; analyse des **adversaires** au même rang que celle de l'équipe propre (D-19, M11 refondu, gestion multi-équipes) ; **comparaison fonctionnelle avec Sqvad** (section 5.6 et annexe D) ; clause de responsabilité sur l'origine des vidéos dans la licence d'utilisation (EF-COM-03) |
+| 0.3 | 12/12/2026 | Ajout de D-21 (cible : niveau professionnel, un seul club ; pas de modèle de prix) ; la phase 5 devient conditionnelle |
+| 0.3 (initiale) | 12/12/2026 | Source vidéo précisée (capture d'écran de LNB TV pour le développement et les tests, puis droits de récupération ou caméra fixe du club) : section 5.5 ; analyse des **adversaires** au même rang que celle de l'équipe propre (D-19, M11 refondu, gestion multi-équipes) ; **comparaison fonctionnelle avec Sqvad** (section 5.6 et annexe D) ; clause de responsabilité sur l'origine des vidéos dans la licence d'utilisation (EF-COM-03) |
 
 ---
 
@@ -111,7 +112,7 @@ Le point clé, déjà identifié dans le cadrage (section 10), reste valable : *
 | **2 — Match complet, statistiques et adversaires** | Toutes les possessions d'un match diffusé, files de validation, codage manuel, bibliothèque, référentiels multi-équipes, tableaux de bord, profils d'adversaires, clips et playlists | Obtenir **la carte de tirs et les possessions d'un match entier**, de l'OLB **ou d'un adversaire**, consulter les indicateurs et le profil d'une équipe adverse, cliquer sur un chiffre pour voir les actions |
 | **3 — Passes, schémas, rejeu, rapports** | Passes et réseaux de passes, schémas simples, règles de coaching, rapports post-match et adverses | **Rejouer toutes les possessions**, recevoir des constats fondés sur les règles du coach, produire un rapport post-match ou adverse |
 | **4 — Caméra fixe et entraînements** | Calibration unique, suivi des 10 joueurs en continu, chasubles, indicateurs physiques | Analyser les **entraînements** et obtenir des données complètes (tous les joueurs visibles en permanence) sur les matchs à domicile |
-| **5 — Commercialisation et réseau** | Configuration multi-clubs, licences d'utilisation, mode serveur local (tablette), synchronisation entre postes | Déployer le produit **dans d'autres clubs** ; travailler à plusieurs sur une même bibliothèque |
+| **5 — Commercialisation et réseau** (conditionnelle, D-21) | Configuration multi-clubs, licences d'utilisation, mode serveur local (tablette), synchronisation entre postes | Déployer le produit **dans d'autres clubs** ; travailler à plusieurs sur une même bibliothèque |
 
 Conséquence favorable du choix de la diffusion : **le scouting adverse utilise la même technologie que l'analyse des matchs de l'OLB**. Conformément à D-19, il n'est pas un chantier de fin de projet : profils d'adversaires dès la phase 2, rapports de préparation en phase 3, sous réserve des droits sur les vidéos.
 
@@ -156,6 +157,7 @@ Cette section répond directement à la question « as-tu tous les éléments de
 | D-15 | **Le produit ne capture lui-même aucun flux** : il importe des fichiers vidéo fournis par l'utilisateur. La **responsabilité de l'origine et des droits d'usage des fichiers** reste du côté de l'utilisateur (le club), et la licence d'utilisation le stipule (EF-COM-03) | Principe d'architecture réaffirmé après la réponse de Clément du 12/12/2026 (section 5.5) |
 | D-19 | L'application analyse **les adversaires au même titre que l'équipe propre** : toutes les équipes, leurs effectifs et leurs vidéos sont gérés de la même façon ; le scouting est une fonction **centrale** | Message de Clément du 12/12/2026 |
 | D-20 | **Sqvad** (sqvad.fr) est la **référence fonctionnelle** pour le codage, les statistiques et la restitution ; le produit s'en différencie par la reconnaissance automatique (section 5.6, annexe D) | Message de Clément du 12/12/2026 |
+| D-21 | **Cible actuelle : le niveau professionnel et un seul club** (l'OLB). D'autres cibles (autres clubs, niveau amateur) ne seront envisagées qu'en fonction de la maturité et de l'efficacité mesurées du produit. **Pas de modèle de prix** à ce stade | Message de Clément du 12/12/2026, 19 h 55 |
 
 **Décisions proposées, en attente de validation par Clément** :
 
@@ -368,7 +370,7 @@ Cas d'usage retenu par Clément (D-17) : **la reconnaissance et l'analyse d'une 
 | EF-COM-01 | Aucune donnée propre à l'OLB codée en dur : l'**équipe propre**, ses couleurs, son logo et sa charte de rapport sont des paramètres | M | 1 |
 | EF-COM-02 | **Marque** du produit distincte de celle du club (nom, icône, site), sous réserve des droits sur la marque « OLB » | S | 1 (nom de travail), 5 |
 | EF-COM-03 | **Licence d'utilisation** du produit (contrat de licence utilisateur final) acceptée à l'installation ; elle stipule que **l'utilisateur est seul responsable de l'origine des vidéos importées et de la détention des droits** nécessaires à leur analyse, et que le produit ne fournit aucun moyen de capture | M | 1 (version pilote), 5 |
-| EF-COM-04 | **Activation** par clé de licence liée au club et au nombre de postes, fonctionnant hors ligne après activation | S | 5 |
+| EF-COM-04 | **Activation** par clé de licence liée au club et au nombre de postes, fonctionnant hors ligne après activation | C | 5 (conditionnelle, D-21) |
 | EF-COM-05 | **Mentions de licences tierces** (composants open source et modèles) générées automatiquement et accessibles dans l'application | M | 1 |
 | EF-COM-06 | Canaux de mise à jour (stable, pilote) pour livrer des versions de test au club pilote sans affecter les autres clients | S | 2 |
 | EF-COM-07 | Collecte de diagnostics **uniquement à l'initiative de l'utilisateur** (export d'un paquet de diagnostic), aucune télémétrie par défaut | M | 1 |
@@ -1367,7 +1369,9 @@ Les lots durent de 1 à 3 semaines (hypothèse d'effort à temps partiel, à rec
 
 **Jalon J4** : entraînement analysé ; match à domicile avec rejeu complet.
 
-### 11.7 Phase 5 — Commercialisation et réseau
+### 11.7 Phase 5 — Commercialisation et réseau (conditionnelle)
+
+Conformément à D-21, cette phase n'est engagée que si la maturité et l'efficacité du produit, mesurées chez le club pilote, le justifient. D'ici là, seules les exigences peu coûteuses qui préservent cette option sont tenues : aucune donnée de l'OLB codée en dur (EF-COM-01), licence d'utilisation (EF-COM-03), mentions de licences tierces (EF-COM-05).
 
 | Lot | Contenu | Critère de sortie |
 |---|---|---|
@@ -1502,8 +1506,6 @@ Les jeux sont **figés et versionnés** ; ils ne servent jamais à l'entraîneme
 
 | Réf. | Question | Hypothèse retenue en attendant |
 |---|---|---|
-| Q-18 | Le produit vise-t-il uniquement le **niveau professionnel** (LNB Élite, Élite 2, centres de formation) ou aussi les **clubs amateurs** (FFBB), marché de Sqvad ? | Niveau professionnel d'abord ; la décision oriente les intégrations (FFBB) et le prix |
-| Q-19 | Quel **modèle commercial** envisages-tu (licence annuelle par club, par poste, essai gratuit) ? | À décider avant J1b |
 | Q-10b | As-tu pu lire les **conditions d'utilisation de LNB TV** sur l'enregistrement et l'usage ? | Section 5.5 : capture d'écran pour le développement, à ton arbitrage |
 | Q-04 | As-tu vérifié la compatibilité avec ton **contrat de travail** (exclusivité, propriété des créations), et sous quelle **structure** comptes-tu vendre le produit ? | À trancher avant la présentation au club |
 | Q-08 | Acceptes-tu d'engager dès la phase 1 les **coûts de signature** (programme développeur Apple, signature de code Windows) ? | Oui, prévu au lot L1.1 |
@@ -1704,14 +1706,14 @@ Légende de la colonne « Décision » : **Reprendre** (fonction attendue, à pr
 | Exports CSV, PDF, MP4, JSON | Oui | Oui (M13, M10) | **Reprendre** | M10, M13 |
 | Partage aux joueurs | Séquences partagées | Exports de playlists, filigrane (EF-M10-07) | **Reprendre** | M10 |
 | Lien public du score en direct pour les familles | Oui | Hors cible (staff professionnel, confidentialité) | **Écarter** | — |
-| Synchronisation FFBB, import des feuilles de match FFBB | Oui | Import CSV et données publiques (M14) ; pour le niveau LNB, données de la ligue à étudier ; FFBB utile si le produit vise aussi les clubs amateurs (Q-18) | **Reprendre** sous condition | M14 |
+| Synchronisation FFBB, import des feuilles de match FFBB | Oui | Import CSV et données publiques (M14) ; pour le niveau LNB, données de la ligue à étudier ; FFBB utile seulement si le produit vise un jour les clubs amateurs, hors cible actuelle (D-21) | **Plus tard** | M14 |
 | Gestion de club : convocations, annonces, appel, calendrier | Oui | Hors cœur du produit ; outils dédiés existants | **Écarter** | — |
 | Charge d'entraînement (sRPE, ACWR), bien-être | Oui | Charge mesurée par la vidéo en caméra fixe (phase 4) ; questionnaires de bien-être hors cible | **Plus tard** (physique mesurée) / **Écarter** (questionnaires) | M08 |
 | Infirmerie | Oui | **Données de santé** : exclues (5.2) | **Écarter** | — |
 | Applications mobiles (iOS, Android) | Oui | Desktop macOS et Windows ; tablette via mode serveur local (option phase 5) | **Plus tard** | 9.9 |
 | Hébergement cloud et synchronisation | Firebase (UE) | **Local d'abord** (D-07), synchronisation optionnelle | **Écarter** par défaut | 9.9 |
 | Multi-équipes et multi-administrateurs | Formule Club (3 équipes) | Toutes les équipes de la compétition (D-19) ; profils locaux | **Dépasser** | M11, M15 |
-| Essai gratuit, formules annuelles | Oui | Modèle commercial à définir (Q-19) | À décider | 5.4 |
+| Essai gratuit, formules annuelles | Oui | Pas de modèle de prix à ce stade (D-21) | **Plus tard** | 5.4 |
 
 ### D.3 Enseignements
 
