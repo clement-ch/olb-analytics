@@ -12,6 +12,7 @@ Pas de modèle de vision à ce stade : le moteur renvoie des positions **factice
 de 10 joueurs, et des vidéos de test « vérité terrain » incrustent exactement les mêmes positions,
 plus un code-barres du numéro d'image que l'interface lit pour **mesurer** la synchronisation.
 
+- **Spécification fonctionnelle et technique générale** (application cible, modules, architecture, lots) : [`docs/SPECIFICATION_GENERALE.md`](docs/SPECIFICATION_GENERALE.md)
 - Note de synthèse et recommandation Tauri / Electron : [`docs/NOTE_SYNTHESE.md`](docs/NOTE_SYNTHESE.md)
 - Procédure de test sur Mac et PC Windows : [`docs/PROCEDURE_TEST.md`](docs/PROCEDURE_TEST.md)
 
