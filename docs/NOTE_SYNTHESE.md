@@ -10,8 +10,8 @@
 
 | Critère de sortie (16.10) | Statut | Preuve |
 |---|---|---|
-| Application installable **sans Python** | **Validé sous Linux**, à confirmer sur macOS et Windows | Paquet `.deb` installé dans un environnement sans Python dans le `PATH` : la coque lance le moteur empaqueté (19,5 Mo), qui répond en ~0,5 s ; aucun processus orphelin à la fermeture. L'intégration continue macOS + Windows et la procédure de test sont prêtes. |
-| Calque **positionné correctement image par image** | **Mécanisme validé** sur les deux familles de moteurs web (Chromium et WebKit), à confirmer sur la WebKit de macOS | Avec `requestVideoFrameCallback`, **100 % des images contrôlées** ont un calque exact en déplacement (101/101) et en lecture à 1x et 0,25x, sur Chromium, Electron et WebKitGTK. L'horloge historique (`requestAnimationFrame` + `currentTime`) n'est exacte que pour **12,8 %** des images à 1x et **0 %** à 2x : elle est exclue. |
+| Application installable **sans Python** | **Validé** sous Linux, macOS et Windows (installation automatisée en intégration continue) ; reste à vérifier sur un poste du staff | Paquet `.deb` installé dans un environnement sans Python dans le `PATH` : la coque lance le moteur empaqueté (19,5 Mo), qui répond en ~0,5 s ; aucun processus orphelin à la fermeture. L'intégration continue macOS + Windows et la procédure de test sont prêtes. |
+| Calque **positionné correctement image par image** | **Validé** sur WebKit macOS, WebView2 Windows, Chromium, Electron et WebKitGTK (100 % exact, section 4.4) ; fluidité à confirmer sur un Mac réel avec GPU | Avec `requestVideoFrameCallback`, **100 % des images contrôlées** ont un calque exact en déplacement (101/101) et en lecture à 1x et 0,25x, sur Chromium, Electron et WebKitGTK. L'horloge historique (`requestAnimationFrame` + `currentTime`) n'est exacte que pour **12,8 %** des images à 1x et **0 %** à 2x : elle est exclue. |
 
 **Recommandation** : conserver **Tauri 2** comme socle, **sous condition** du test sur un Mac réel (règle de décision en section 6). Electron reste le repli, prêt à l'emploi : la coque de comparaison est écrite et utilise la même interface et le même moteur.
 
@@ -76,6 +76,23 @@ Lecture : les rares écarts (−1) n'apparaissent qu'à 2x, sous charge, et corr
 | Chargement de 500 images de positions | 22 à 39 ms |
 | Coût du traitement par image (calque + contrôle) | 2,6 à 3,9 ms en moyenne, 9 ms au maximum |
 | Processus orphelins après fermeture | aucun (arrêt explicite et arrêt sur fin d'entrée standard vérifiés) |
+
+### 4.4 Mesures sur macOS et Windows (intégration continue, 12 décembre 2026)
+
+Machines virtuelles GitHub Actions **sans GPU** ; application installée (MSI en mode silencieux sous Windows), batterie lancée automatiquement.
+
+| Système / vue web | Vidéo | Déplacements | Pas à pas | Lecture 1x | Lecture 0,25x | Lecture 2x | Démarrage moteur |
+|---|---|---|---|---|---|---|---|
+| macOS arm64 / WebKit 21624 | H.264 25 | 60/60 | 41/41 | 100 % (272 img) | 100 % | 100 % | 5,0 s (1er lancement) |
+| macOS arm64 / WebKit 21624 | H.265 25 | 60/60 | 41/41 | 100 % (273 img) | 100 % | 100 % | 0,9 s |
+| macOS arm64 / WebKit 21624 | H.264 29,97 | 60/60 | 41/41 | 100 % (261 img) | 100 % | 100 % | 1,0 s |
+| macOS arm64 / WebKit 21624 | H.264 50 | 60/60 | 41/41 | 100 % (339 img) | 100 % | 100 % | 1,0 s |
+| Windows x64 / WebView2 158 | H.264 25 | 60/60 | 41/41 | 100 % (375 img, 0 perdue) | 100 % | 100 % | 1,5 s |
+| Windows x64 / WebView2 158 | H.264 29,97 | 60/60 | 41/41 | 100 % (451 img, 0 perdue) | 100 % | 100 % | 1,2 s |
+| Windows x64 / WebView2 158 | H.264 50 | 60/60 | 41/41 | 100 % (751 img, 1 perdue) | 100 % | 100 % | 1,2 s |
+| Windows x64 / WebView2 158 | H.265 25 | illisible (pas de décodeur HEVC sur la machine) | | | | | |
+
+Constats : **calque exact à 100 % sur les deux systèmes**, dans toutes les phases. Sous macOS virtualisé, environ 70 % des images sont présentées à 1x (rendu sans GPU) : la fluidité reste à confirmer sur un Mac réel. Sous Windows, la lecture est complète. H.265 confirmé non lisible sous Windows sans extension HEVC.
 
 ---
 
